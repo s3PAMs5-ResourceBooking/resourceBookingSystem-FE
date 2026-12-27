@@ -1,0 +1,32 @@
+export const mockReservations = [
+  {
+    id: 1,
+    name: 'Sala konferencyjna A',
+    date: '2026-12-28',
+    startTime: '10:00',
+    endTime: '12:00',
+    location: 'Budynek A, 1 piętro',
+    status: 'approved',
+    type: 'room',
+  },
+  {
+    id: 2,
+    name: 'Samochód służbowy',
+    date: '2026-12-29',
+    startTime: '08:00',
+    endTime: '17:00',
+    location: 'Parking główny',
+    status: 'pending',
+    type: 'vehicle',
+  },
+  {
+    id: 3,
+    name: 'Stanowisko 12',
+    date: '2026-12-30',
+    startTime: '09:00',
+    endTime: '13:00',
+    location: 'Budynek B, 3 piętro',
+    status: 'waitlisted',
+    type: 'workstation',
+  },
+];

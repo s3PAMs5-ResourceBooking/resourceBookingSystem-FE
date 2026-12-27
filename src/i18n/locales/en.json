@@ -1,0 +1,91 @@
+{
+  "app": {
+    "name": "Bookings"
+  },
+  "auth": {
+  "title": "Sign in",
+  "description": "Sign in to book shared resources.",
+  "signIn": "Sign in with Keycloak",
+  "signOut": "Sign out",
+  "loading": "Checking your session...",
+  "signInError": "Unable to sign in. Please try again."
+},
+  "navigation": {
+    "dashboard": "Home",
+    "resources": "Find resources",
+    "reservations": "My reservations",
+    "calendar": "Calendar",
+    "waitlist": "Waiting list",
+    "adminResources": "Resources",
+    "resourceTypes": "Resource types",
+    "users": "Users",
+    "approvals": "Approvals",
+    "policies": "Policies",
+    "statistics": "Statistics",
+    "logs": "Audit logs",
+    "notifications": "Notifications",
+    "menu": "Main menu"
+  },
+  "header": {
+    "searchPlaceholder": "Search resources...",
+    "search": "Search",
+    "openMenu": "Open menu",
+    "accountMenu": "Account menu",
+"signOut": "Sign out",
+    "changeTheme": "Change theme",
+    "changeLanguage": "Change language"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "highContrast": "High contrast"
+  },
+  "common": {
+    "underConstruction": "Page under construction.",
+    "notFound": "Page not found",
+    "seeAll": "View all",
+    "demoData": "Sample data"
+  },
+  "dashboard": {
+    "greeting": "Hello!",
+    "description": "Check your reservations and resource availability.",
+    "calendarPreview": "View calendar",
+    "newReservation": "New reservation",
+    "upcomingReservations": "Upcoming reservations",
+    "quickActions": "Quick actions",
+    "greetingWithName": "Hello, {{name}}!",
+    "availability": {
+  "title": "Today's availability",
+  "available": "Available",
+  "reserved": "Reserved",
+  "pending": "Pending"
+},
+    "pendingApproval": "Pending approval",
+    "waitingList": "Waiting list",
+    "availableResources": "Available resources",
+    "popularResources": "Popular resources",
+"resourceCategories": {
+  "rooms": "Meeting rooms",
+  "vehicles": "Vehicles",
+  "workstations": "Workstations",
+  "equipment": "AV equipment"
+},
+"resourceCount_one": "{{count}} resource",
+"resourceCount_other": "{{count}} resources",
+    "dailySchedule": "Calendar and daily schedule",
+    "notificationMessages": {
+  "approvalRequest": "New approval request",
+  "approved": "Reservation approved",
+  "upcoming": "Upcoming reservation",
+  "waitlisted": "You have joined the waiting list"
+},
+    "noReservations": "No reservations for this day."
+  },
+  "status": {
+    "approved": "Approved",
+    "pending": "Pending approval",
+    "waitlisted": "On the waiting list",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
+  }
+}
