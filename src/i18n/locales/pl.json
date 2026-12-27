@@ -1,0 +1,93 @@
+{
+  "app": {
+    "name": "Rezerwacje"
+  },
+  "auth": {
+  "title": "Zaloguj się",
+  "description": "Zaloguj się, aby rezerwować współdzielone zasoby.",
+  "signIn": "Zaloguj się przez Keycloak",
+  "signOut": "Wyloguj się",
+  "loading": "Sprawdzanie sesji...",
+  "signInError": "Nie udało się zalogować. Spróbuj ponownie."
+},
+  "navigation": {
+    "dashboard": "Strona główna",
+    "resources": "Wyszukaj zasoby",
+    "reservations": "Moje rezerwacje",
+    "calendar": "Kalendarz",
+    "waitlist": "Lista oczekujących",
+    "adminResources": "Zasoby",
+    "resourceTypes": "Typy zasobów",
+    "users": "Użytkownicy",
+    "approvals": "Akceptacje",
+    "policies": "Polityki",
+    "statistics": "Statystyki",
+    "logs": "Logi",
+    "notifications": "Powiadomienia",
+    "menu": "Menu główne"
+  },
+  "header": {
+    "searchPlaceholder": "Wyszukaj zasoby...",
+    "search": "Szukaj",
+    "accountMenu": "Menu użytkownika",
+"signOut": "Wyloguj się",
+    "openMenu": "Otwórz menu",
+    "changeTheme": "Zmień motyw",
+    "changeLanguage": "Zmień język"
+  },
+  "theme": {
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "highContrast": "Wysoki kontrast"
+  },
+  "common": {
+    "underConstruction": "Widok w przygotowaniu.",
+    "notFound": "Nie znaleziono strony",
+    "seeAll": "Zobacz wszystkie",
+    "demoData": "Dane przykładowe"
+  },
+  "dashboard": {
+    "greeting": "Cześć!",
+    "description": "Sprawdź swoje rezerwacje i dostępność zasobów.",
+    "calendarPreview": "Przegląd kalendarza",
+    "newReservation": "Nowa rezerwacja",
+    "upcomingReservations": "Nadchodzące rezerwacje",
+    "pendingApproval": "Oczekujące na akceptację",
+    "waitingList": "Lista oczekujących",
+    "availableResources": "Dostępne zasoby",
+    "dailySchedule": "Kalendarz i plan dnia",
+    "greetingWithName": "Cześć, {{name}}!",
+    "availability": {
+  "title": "Dostępność dzisiaj",
+  "available": "Dostępne",
+  "reserved": "Zarezerwowane",
+  "pending": "Oczekujące"
+},
+    "noReservations": "Brak rezerwacji w tym dniu.",
+    "popularResources": "Popularne zasoby",
+"resourceCategories": {
+  "rooms": "Sale konferencyjne",
+  "vehicles": "Samochody",
+  "workstations": "Stanowiska pracy",
+  "equipment": "Sprzęt AV"
+},
+"resourceCount_one": "{{count}} zasób",
+"resourceCount_few": "{{count}} zasoby",
+"resourceCount_many": "{{count}} zasobów",
+"resourceCount_other": "{{count}} zasobu",
+    "notificationMessages": {
+  "approvalRequest": "Nowa prośba o akceptację",
+  "approved": "Rezerwacja zatwierdzona",
+  "upcoming": "Zbliża się termin rezerwacji",
+  "waitlisted": "Dodano Cię do listy oczekujących"
+},
+    "quickActions": "Szybkie akcje"
+  },
+  "status": {
+    "approved": "Zatwierdzona",
+    "pending": "Oczekuje na akceptację",
+    "waitlisted": "Na liście oczekujących",
+    "rejected": "Odrzucona",
+    "cancelled": "Anulowana"
+  }
+}
