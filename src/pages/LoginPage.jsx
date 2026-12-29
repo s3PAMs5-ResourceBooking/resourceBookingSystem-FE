@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +22,40 @@ export default function LoginPage() {
   const auth = useAuth();
   const { t, i18n } = useTranslation();
 
+  const [loginError, setLoginError] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  const handleSignIn = async () => {
+    setLoginError(false);
+    setIsSigningIn(true);
+
+    try {
+      const authority = auth.settings.authority.replace(/\/+$/, '');
+
+      const response = await fetch(
+        `${authority}/.well-known/openid-configuration`,
+        {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Identity provider unavailable');
+      }
+
+      await auth.signinRedirect({
+        extraQueryParams: {
+          ui_locales: i18n.resolvedLanguage,
+        },
+      });
+    } catch {
+      setLoginError(true);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   return (
     <Box
       sx={{
@@ -38,7 +73,7 @@ export default function LoginPage() {
       <Container maxWidth="xs">
         <Card variant="outlined">
           <CardContent sx={{ p: 4 }}>
-            <Stack spacing={3} alignItems="center">
+            <Stack spacing={3} sx={{ alignItems: 'center' }}>
               <Box
                 sx={{
                   display: 'grid',
@@ -61,12 +96,15 @@ export default function LoginPage() {
                 {t('auth.title')}
               </Typography>
 
-              <Typography color="text.secondary" textAlign="center">
+              <Typography
+                color="text.secondary"
+                sx={{ textAlign: 'center' }}
+              >
                 {t('auth.description')}
               </Typography>
 
-              {auth.error && (
-                <Alert severity="error">
+              {!isSigningIn && (loginError || auth.error) && (
+                <Alert severity="error" sx={{ width: '100%' }}>
                   {t('auth.signInError')}
                 </Alert>
               )}
@@ -76,14 +114,12 @@ export default function LoginPage() {
                 size="large"
                 variant="contained"
                 startIcon={<LoginOutlined />}
-                disabled={auth.isLoading || Boolean(auth.activeNavigator)}
-                onClick={() =>
-                  auth.signinRedirect({
-                    extraQueryParams: {
-                      ui_locales: i18n.resolvedLanguage,
-                    },
-                  })
+                disabled={
+                  isSigningIn ||
+                  auth.isLoading ||
+                  Boolean(auth.activeNavigator)
                 }
+                onClick={handleSignIn}
               >
                 {t('auth.signIn')}
               </Button>
