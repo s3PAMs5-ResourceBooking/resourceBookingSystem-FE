@@ -41,10 +41,9 @@ function App() {
   const { t } = useTranslation();
 
   if (
-    auth.isLoading ||
-    auth.activeNavigator === 'signinRedirect' ||
-    auth.activeNavigator === 'signoutRedirect'
-  ) {
+  (auth.isLoading && auth.activeNavigator !== 'signinRedirect') ||
+  auth.activeNavigator === 'signoutRedirect'
+) {
     return (
       <Box
         sx={{
