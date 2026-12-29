@@ -51,7 +51,7 @@ function App() {
   const auth = useAuth();
   const { t } = useTranslation();
 
-  if (
+   if (
     (auth.isLoading && auth.activeNavigator !== 'signinRedirect') ||
     auth.activeNavigator === 'signoutRedirect'
   ) {
