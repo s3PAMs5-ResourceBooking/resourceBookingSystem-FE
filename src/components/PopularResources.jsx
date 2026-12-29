@@ -7,70 +7,96 @@ import {
   CardContent,
   CardActionArea,
   Typography,
+  CircularProgress,
+  Alert,
+  Button,
 } from '@mui/material';
 
-import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined';
-import DirectionsCarOutlined from '@mui/icons-material/DirectionsCarOutlined';
-import ComputerOutlined from '@mui/icons-material/ComputerOutlined';
-import VideocamOutlined from '@mui/icons-material/VideocamOutlined';
+import CategoryOutlined from '@mui/icons-material/CategoryOutlined';
 
-const categories = [
-  { type: 'rooms', count: 6, icon: MeetingRoomOutlined },
-  { type: 'vehicles', count: 4, icon: DirectionsCarOutlined },
-  { type: 'workstations', count: 5, icon: ComputerOutlined },
-  { type: 'equipment', count: 3, icon: VideocamOutlined },
-];
+import { useResourceTypes } from '../hooks/useResourceTypes';
 
 export default function PopularResources() {
   const { t } = useTranslation();
 
+  const {
+    resourceTypes,
+    isLoading,
+    error,
+    reload,
+  } = useResourceTypes();
+
   return (
     <Card variant="outlined">
       <CardContent>
-        <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 2 }}>
-          {t('dashboard.popularResources')}
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          sx={{ mb: 2 }}
+        >
+          {t('dashboard.resourceCategoriesTitle')}
         </Typography>
 
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns:
-              'repeat(auto-fit, minmax(min(100%, 115px), 1fr))',
-            gap: 1.5,
-          }}
-        >
-          {categories.map(({ type, count, icon: Icon }) => (
-            <Card key={type} variant="outlined">
-              <CardActionArea
-                component={Link}
-                to={`/resources?type=${type}`}
-                sx={{ height: '100%' }}
-              >
-                <Box
-                  sx={{
-                    height: 80,
-                    bgcolor: 'action.hover',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+        {isLoading ? (
+          <Box sx={{ display: 'grid', placeItems: 'center', py: 2 }}>
+            <CircularProgress size={24} />
+          </Box>
+        ) : error ? (
+          <Alert
+            severity="warning"
+            action={
+              <Button color="inherit" size="small" onClick={reload}>
+                {t('dashboard.retry')}
+              </Button>
+            }
+          >
+            {t('dashboard.resourceTypesLoadError')}
+          </Alert>
+        ) : resourceTypes.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            {t('dashboard.noResourceTypes')}
+          </Typography>
+        ) : (
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns:
+                'repeat(auto-fit, minmax(min(100%, 115px), 1fr))',
+              gap: 1.5,
+            }}
+          >
+            {resourceTypes.map((type) => (
+              <Card key={type.id} variant="outlined">
+                <CardActionArea
+                  component={Link}
+                  to={`/resources?${new URLSearchParams({
+                    typeId: type.id,
+                  })}`}
+                  sx={{ height: '100%' }}
                 >
-                  <Icon color="primary" fontSize="large" />
-                </Box>
+                  <Box
+                    sx={{
+                      height: 80,
+                      bgcolor: 'action.hover',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <CategoryOutlined color="primary" fontSize="large" />
+                  </Box>
 
-                <Box sx={{ p: 1.5 }}>
-                  <Typography variant="body2" fontWeight={600}>
-                    {t(`dashboard.resourceCategories.${type}`)}
-                  </Typography>
-
-                  <Typography variant="caption" color="text.secondary">
-                    {t('dashboard.resourceCount', { count })}
-                  </Typography>
-                </Box>
-              </CardActionArea>
-            </Card>
-          ))}
-        </Box>
+                  <Box sx={{ p: 1.5 }}>
+                    <Typography variant="body2" fontWeight={600}>
+                      {type.name}
+                    </Typography>
+                  </Box>
+                </CardActionArea>
+              </Card>
+            ))}
+          </Box>
+        )}
       </CardContent>
     </Card>
   );

@@ -9,6 +9,8 @@ import {
   Stack,
   Paper,
   Chip,
+  Alert,
+  CircularProgress,
 } from '@mui/material';
 
 import EventCalendar from '@fullcalendar/mui/monarch/EventCalendar';
@@ -17,14 +19,11 @@ import plLocale from '@fullcalendar/react/locales/pl';
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/mui/monarch/theme.css';
 
-import { mockReservations } from '../data/mockReservations';
-
 const availableViews = ['dayGridMonth'];
 
 const statusColors = {
-  approved: 'success',
-  pending: 'warning',
-  waitlisted: 'info',
+  APPROVED: 'success',
+  PENDING: 'warning',
 };
 
 function getDateKey(date) {
@@ -35,30 +34,74 @@ function getDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
-export default function DashboardCalendar() {
+function occursOnDay(reservation, dateKey) {
+  const dayStart = new Date(`${dateKey}T00:00:00`);
+  const dayEnd = new Date(dayStart);
+
+  dayEnd.setDate(dayEnd.getDate() + 1);
+
+  return (
+    Date.parse(reservation.startAt) < dayEnd.getTime() &&
+    Date.parse(reservation.endAt) > dayStart.getTime()
+  );
+}
+
+export default function DashboardCalendar({
+  reservations = [],
+  isLoading = false,
+  error = null,
+}) {
   const { t, i18n } = useTranslation();
 
-  const [selectedDate, setSelectedDate] = useState('2026-12-28');
+  const [initialDate] = useState(() => getDateKey(new Date()));
+  const [selectedDate, setSelectedDate] = useState(initialDate);
 
   const isEnglish = i18n.resolvedLanguage === 'en';
+  const locale = isEnglish ? 'en-GB' : 'pl-PL';
 
-  const dailyReservations = mockReservations.filter(
-    (reservation) => reservation.date === selectedDate
+  const activeReservations = reservations.filter(
+    (reservation) =>
+      ['APPROVED', 'PENDING'].includes(reservation.status)
   );
 
-  const formattedDate = new Intl.DateTimeFormat(
-    isEnglish ? 'en-GB' : 'pl-PL',
-    {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    }
-  ).format(new Date(`${selectedDate}T12:00:00`));
+  const dailyReservations = activeReservations
+    .filter((reservation) => occursOnDay(reservation, selectedDate))
+    .sort(
+      (a, b) => Date.parse(a.startAt) - Date.parse(b.startAt)
+    );
+
+  const formattedDate = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(`${selectedDate}T12:00:00`));
+
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+  });
+
+  const timeFormatter = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  const formatReservationTime = (value) => {
+    const date = new Date(value);
+
+    return getDateKey(date) === selectedDate
+      ? timeFormatter.format(date)
+      : `${dateFormatter.format(date)}, ${timeFormatter.format(date)}`;
+  };
 
   return (
     <Card variant="outlined">
       <CardContent>
-        <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 2 }}>
+        <Typography
+          variant="h6"
+          component="h2"
+          fontWeight={700}
+          sx={{ mb: 2 }}
+        >
           {t('dashboard.dailySchedule')}
         </Typography>
 
@@ -87,15 +130,19 @@ export default function DashboardCalendar() {
             <EventCalendar
               availableViews={availableViews}
               locale={isEnglish ? 'en' : plLocale}
-              initialDate="2026-12-28"
+              initialDate={initialDate}
               firstDay={1}
               height="auto"
               fixedWeekCount={false}
               showNonCurrentDates={false}
               dayHeaderFormat={{ weekday: 'short' }}
               navLinks
-              navLinkDayClick={(date) => setSelectedDate(getDateKey(date))}
-              dateClick={(info) => setSelectedDate(info.dateStr)}
+              navLinkDayClick={(date) =>
+                setSelectedDate(getDateKey(date))
+              }
+              dateClick={(info) =>
+                setSelectedDate(getDateKey(info.date))
+              }
               dayCellClass={({ date }) => {
                 const key = getDateKey(date);
                 const classes = [];
@@ -104,7 +151,11 @@ export default function DashboardCalendar() {
                   classes.push('dashboard-selected-day');
                 }
 
-                if (mockReservations.some((item) => item.date === key)) {
+                if (
+                  activeReservations.some((reservation) =>
+                    occursOnDay(reservation, key)
+                  )
+                ) {
                   classes.push('dashboard-reservation-day');
                 }
 
@@ -118,46 +169,55 @@ export default function DashboardCalendar() {
               {formattedDate}
             </Typography>
 
-            {dailyReservations.length === 0 && (
+            {isLoading ? (
+              <CircularProgress size={24} />
+            ) : error ? (
+              <Alert severity="warning">
+                {t('myReservations.loadError')}
+              </Alert>
+            ) : dailyReservations.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('dashboard.noReservations')}
               </Typography>
+            ) : (
+              dailyReservations.map((reservation) => (
+                <Paper
+                  key={reservation.id}
+                  variant="outlined"
+                  sx={{
+                    p: 1.5,
+                    borderLeft: '4px solid',
+                    borderLeftColor:
+                      `${statusColors[reservation.status]}.main`,
+                  }}
+                >
+                  <Stack spacing={0.75}>
+                    <Typography variant="caption" color="text.secondary">
+                      {formatReservationTime(reservation.startAt)}
+                      {' – '}
+                      {formatReservationTime(reservation.endAt)}
+                    </Typography>
+
+                    <Typography fontWeight={600}>
+                      {reservation.resource?.name}
+                    </Typography>
+
+                    <Typography variant="caption" color="text.secondary">
+                      {reservation.resource?.location}
+                    </Typography>
+
+                    <Box>
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        color={statusColors[reservation.status]}
+                        label={t(`status.${reservation.status.toLowerCase()}`)}
+                      />
+                    </Box>
+                  </Stack>
+                </Paper>
+              ))
             )}
-
-            {dailyReservations.map((reservation) => (
-              <Paper
-                key={reservation.id}
-                variant="outlined"
-                sx={{
-                  p: 1.5,
-                  borderLeft: '4px solid',
-                  borderLeftColor: `${statusColors[reservation.status]}.main`,
-                }}
-              >
-                <Stack spacing={0.75}>
-                  <Typography variant="caption" color="text.secondary">
-                    {reservation.startTime}–{reservation.endTime}
-                  </Typography>
-
-                  <Typography fontWeight={600}>
-                    {reservation.name}
-                  </Typography>
-
-                  <Typography variant="caption" color="text.secondary">
-                    {reservation.location}
-                  </Typography>
-
-                  <Box>
-                    <Chip
-                      size="small"
-                      variant="outlined"
-                      color={statusColors[reservation.status]}
-                      label={t(`status.${reservation.status}`)}
-                    />
-                  </Box>
-                </Stack>
-              </Paper>
-            ))}
           </Stack>
         </Box>
       </CardContent>

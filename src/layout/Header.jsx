@@ -13,6 +13,7 @@ import {
   MenuItem,
   ListItemIcon,
   Tooltip,
+  Badge,
 } from '@mui/material';
 
 import MenuOutlined from '@mui/icons-material/MenuOutlined';
@@ -25,6 +26,7 @@ import PersonOutlined from '@mui/icons-material/PersonOutlined';
 import LogoutOutlined from '@mui/icons-material/LogoutOutlined';
 
 import { useThemeMode } from '../theme/ThemeModeContext';
+import { useUnreadCount } from '../hooks/useUnreadCount';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 
 const themeOptions = [
@@ -47,6 +49,7 @@ const initials = [
   const [anchorEl, setAnchorEl] = useState(null);
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);
   const [search, setSearch] = useState('');
+  const unreadCount = useUnreadCount();
 
   const navigate = useNavigate();
 
@@ -135,14 +138,24 @@ const initials = [
       <Box sx={{ flexGrow: 1 }} />
 
       <Tooltip title={t('navigation.notifications')}>
-        <IconButton
-          component={Link}
-          to="/notifications"
-          aria-label={t('navigation.notifications')}
-        >
-          <NotificationsOutlined />
-        </IconButton>
-      </Tooltip>
+  <IconButton
+    component={Link}
+    to="/notifications"
+    aria-label={
+      unreadCount > 0
+        ? `${t('navigation.notifications')} (${unreadCount})`
+        : t('navigation.notifications')
+    }
+  >
+    <Badge
+      badgeContent={unreadCount ?? 0}
+      color="error"
+      max={99}
+    >
+      <NotificationsOutlined />
+    </Badge>
+  </IconButton>
+</Tooltip>
 
       <Tooltip title={t('header.changeTheme')}>
         <IconButton

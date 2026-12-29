@@ -50,41 +50,50 @@
     "seeAll": "View all",
     "demoData": "Sample data"
   },
-  "dashboard": {
-    "greeting": "Hello!",
-    "description": "Check your reservations and resource availability.",
-    "calendarPreview": "View calendar",
-    "newReservation": "New reservation",
-    "upcomingReservations": "Upcoming reservations",
-    "quickActions": "Quick actions",
-    "greetingWithName": "Hello, {{name}}!",
-    "availability": {
-  "title": "Today's availability",
-  "available": "Available",
-  "reserved": "Reserved",
-  "pending": "Pending"
-},
-    "pendingApproval": "Pending approval",
-    "waitingList": "Waiting list",
-    "availableResources": "Available resources",
-    "popularResources": "Popular resources",
-"resourceCategories": {
-  "rooms": "Meeting rooms",
-  "vehicles": "Vehicles",
-  "workstations": "Workstations",
-  "equipment": "AV equipment"
-},
-"resourceCount_one": "{{count}} resource",
-"resourceCount_other": "{{count}} resources",
-    "dailySchedule": "Calendar and daily schedule",
-    "notificationMessages": {
-  "approvalRequest": "New approval request",
-  "approved": "Reservation approved",
-  "upcoming": "Upcoming reservation",
-  "waitlisted": "You have joined the waiting list"
-},
-    "noReservations": "No reservations for this day."
+ "dashboard": {
+  "greeting": "Hello!",
+  "description": "Check your reservations and resource availability.",
+  "calendarPreview": "View calendar",
+  "newReservation": "New reservation",
+  "upcomingReservations": "Upcoming reservations",
+  "quickActions": "Quick actions",
+  "greetingWithName": "Hello, {{name}}!",
+  "noUpcomingReservations": "You have no upcoming reservations.",
+  "noNotifications": "You have no notifications.",
+"notificationsLoadError": "Notifications could not be loaded.",
+"resourceCategoriesTitle": "Resource categories",
+"noResourceTypes": "No resource categories available.",
+"resourceTypesLoadError": "Resource categories could not be loaded.",
+  "availability": {
+    "title": "Today's availability",
+    "available": "Available",
+    "reserved": "Reserved",
+    "pending": "Pending"
   },
+  "catalogResources": "Resources in catalog",
+  "retry": "Retry",
+  "statsLoadError": "Some statistics could not be loaded.",
+  "pendingApproval": "Pending approval",
+  "waitingList": "Waiting list",
+  "availableResources": "Available resources",
+  "popularResources": "Popular resources",
+  "resourceCategories": {
+    "rooms": "Meeting rooms",
+    "vehicles": "Vehicles",
+    "workstations": "Workstations",
+    "equipment": "AV equipment"
+  },
+  "resourceCount_one": "{{count}} resource",
+  "resourceCount_other": "{{count}} resources",
+  "dailySchedule": "Calendar and daily schedule",
+  "notificationMessages": {
+    "approvalRequest": "New approval request",
+    "approved": "Reservation approved",
+    "upcoming": "Upcoming reservation",
+    "waitlisted": "You have joined the waiting list"
+  },
+  "noReservations": "No reservations for this day."
+},
   "status": {
     "approved": "Approved",
     "pending": "Pending approval",
@@ -103,7 +112,10 @@
   "details": "Resource details",
 "back": "Back to resources",
 "detailError": "Unable to load resource details.",
-"inactive": "This resource is inactive."
+"inactive": "This resource is inactive.",
+"category": "Category",
+"allCategories": "All categories",
+"selectedCategory": "Selected category"
 },
 "reservationForm": {
   "heading": "New reservation",

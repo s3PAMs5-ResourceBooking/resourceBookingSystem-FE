@@ -9,58 +9,30 @@ import {
   Stack,
   Divider,
   Button,
+  Alert,
+  CircularProgress,
 } from '@mui/material';
 
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
-import FactCheckOutlined from '@mui/icons-material/FactCheckOutlined';
-import AccessTimeOutlined from '@mui/icons-material/AccessTimeOutlined';
-import GroupsOutlined from '@mui/icons-material/GroupsOutlined';
 
-const notifications = [
-  {
-    id: 1,
-    title: 'approvalRequest',
-    resource: 'Sala konferencyjna B',
-    amount: -10,
-    unit: 'minute',
-    color: 'warning',
-    icon: NotificationsOutlined,
-  },
-  {
-    id: 2,
-    title: 'approved',
-    resource: 'Samochód służbowy',
-    amount: -1,
-    unit: 'hour',
-    color: 'success',
-    icon: FactCheckOutlined,
-  },
-  {
-    id: 3,
-    title: 'upcoming',
-    resource: 'Sala konferencyjna A',
-    amount: -2,
-    unit: 'hour',
-    color: 'info',
-    icon: AccessTimeOutlined,
-  },
-  {
-    id: 4,
-    title: 'waitlisted',
-    resource: 'Stanowisko 12',
-    amount: -3,
-    unit: 'hour',
-    color: 'secondary',
-    icon: GroupsOutlined,
-  },
-];
+import { useNotifications } from '../hooks/useNotifications';
 
 export default function DashboardNotifications() {
   const { t, i18n } = useTranslation();
 
-  const timeFormatter = new Intl.RelativeTimeFormat(
+  const {
+    notifications,
+    isLoading,
+    error,
+    reload,
+  } = useNotifications({ size: 5 });
+
+  const dateFormatter = new Intl.DateTimeFormat(
     i18n.resolvedLanguage,
-    { numeric: 'auto', style: 'short' }
+    {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }
   );
 
   return (
@@ -85,37 +57,70 @@ export default function DashboardNotifications() {
             </Button>
           </Box>
 
-          <Stack spacing={1.5} divider={<Divider flexItem />}>
-            {notifications.map(({ icon: Icon, ...notification }) => (
-              <Stack
-                key={notification.id}
-                direction="row"
-                spacing={1.5}
-                alignItems="center"
-              >
-                <Box sx={{ color: `${notification.color}.main` }}>
-                  <Icon />
-                </Box>
+          {isLoading ? (
+            <Box sx={{ display: 'grid', placeItems: 'center', py: 2 }}>
+              <CircularProgress size={24} />
+            </Box>
+          ) : error ? (
+            <Alert
+              severity="warning"
+              action={
+                <Button color="inherit" size="small" onClick={reload}>
+                  {t('dashboard.retry')}
+                </Button>
+              }
+            >
+              {t('dashboard.notificationsLoadError')}
+            </Alert>
+          ) : notifications.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              {t('dashboard.noNotifications')}
+            </Typography>
+          ) : (
+            <Stack spacing={1.5} divider={<Divider flexItem />}>
+              {notifications.map((notification) => (
+                <Stack
+                  key={notification.id}
+                  direction="row"
+                  spacing={1.5}
+                  alignItems="flex-start"
+                >
+                  <Box
+                    sx={{
+                      color: notification.read
+                        ? 'text.secondary'
+                        : 'primary.main',
+                    }}
+                  >
+                    <NotificationsOutlined />
+                  </Box>
 
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="body2" fontWeight={600}>
-                    {t(`dashboard.notificationMessages.${notification.title}`)}
-                  </Typography>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography
+                      variant="body2"
+                      fontWeight={notification.read ? 400 : 700}
+                    >
+                      {notification.title}
+                    </Typography>
 
-                  <Typography variant="caption" color="text.secondary">
-                    {notification.resource}
-                  </Typography>
-                </Box>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ overflowWrap: 'anywhere' }}
+                    >
+                      {notification.body}
+                    </Typography>
 
-                <Typography variant="caption" color="text.secondary">
-                  {timeFormatter.format(
-                    notification.amount,
-                    notification.unit
-                  )}
-                </Typography>
-              </Stack>
-            ))}
-          </Stack>
+                    <Typography variant="caption" color="text.secondary">
+                      {dateFormatter.format(
+                        new Date(notification.createdAt)
+                      )}
+                    </Typography>
+                  </Box>
+                </Stack>
+              ))}
+            </Stack>
+          )}
         </Stack>
       </CardContent>
     </Card>
