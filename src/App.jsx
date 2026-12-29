@@ -12,13 +12,24 @@ import {
   Typography,
   Stack,
   CircularProgress,
+  Alert,
+  Button,
 } from '@mui/material';
 
 import AppLayout from './layout/AppLayout';
-import { userNavigation } from './layout/navigation';
+
+import {
+  userNavigation,
+  adminNavigation,
+} from './layout/navigation';
+
+import { useCurrentUser } from './hooks/useCurrentUser';
 
 import DashboardPage from './pages/DashboardPage';
 import LoginPage from './pages/LoginPage';
+import ResourcesPage from './pages/ResourcesPage';
+import MyReservationsPage from './pages/MyReservationsPage';
+import ResourceDetailsPage from './pages/ResourceDetailsPage';
 
 function PagePlaceholder({ title }) {
   const { t } = useTranslation();
@@ -40,10 +51,10 @@ function App() {
   const auth = useAuth();
   const { t } = useTranslation();
 
-  if (
-  (auth.isLoading && auth.activeNavigator !== 'signinRedirect') ||
-  auth.activeNavigator === 'signoutRedirect'
-) {
+   if (
+    (auth.isLoading && auth.activeNavigator !== 'signinRedirect') ||
+    auth.activeNavigator === 'signoutRedirect'
+  ) {
     return (
       <Box
         sx={{
@@ -52,7 +63,7 @@ function App() {
           placeItems: 'center',
         }}
       >
-        <Stack spacing={2} alignItems="center">
+        <Stack spacing={2} sx={{ alignItems: 'center' }}>
           <CircularProgress />
           <Typography>{t('auth.loading')}</Typography>
         </Stack>
@@ -64,25 +75,106 @@ function App() {
     return <LoginPage />;
   }
 
+  return <AuthenticatedApp key={auth.user?.profile?.sub} />;
+}
+
+function AuthenticatedApp() {
+  const auth = useAuth();
+  const { t } = useTranslation();
+
+  const { profile, isAdmin, isLoading, error } = useCurrentUser();
+
+  if (isLoading) {
+    return (
+      <Box
+        sx={{
+          minHeight: '100dvh',
+          display: 'grid',
+          placeItems: 'center',
+        }}
+      >
+        <Stack spacing={2} sx={{ alignItems: 'center' }}>
+          <CircularProgress />
+          <Typography>{t('auth.loadingProfile')}</Typography>
+        </Stack>
+      </Box>
+    );
+  }
+
+  if (error || !profile) {
+    return (
+      <Box sx={{ maxWidth: 480, mx: 'auto', p: 3, mt: 5 }}>
+        <Stack spacing={2}>
+          <Alert severity="error">
+            {t('auth.profileLoadError')}
+            {error?.status ? ` (${error.status})` : ''}
+          </Alert>
+
+          <Button
+            variant="outlined"
+            onClick={() => window.location.reload()}
+          >
+            {t('auth.retry')}
+          </Button>
+
+          <Button onClick={() => void auth.signoutRedirect()}>
+            {t('header.signOut')}
+          </Button>
+        </Stack>
+      </Box>
+    );
+  }
+
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout isAdmin={false} />}>
+        <Route element={<AppLayout isAdmin={isAdmin} />}>
           {userNavigation.map(({ path, label }) => (
             <Route
               key={path}
               path={path}
               element={
-                path === '/'
-                  ? <DashboardPage />
-                  : <PagePlaceholder title={label} />
-              }
+  path === '/'
+    ? <DashboardPage />
+    : path === '/resources'
+      ? <ResourcesPage />
+      : path === '/reservations'
+        ? <MyReservationsPage />
+        : <PagePlaceholder title={label} />
+}
             />
           ))}
 
           <Route
+            path="/resources/:id"
+            element={<ResourceDetailsPage />}
+          />
+
+          {isAdmin &&
+            adminNavigation.map(({ path, label }) => (
+              <Route
+                key={path}
+                path={path}
+                element={<PagePlaceholder title={label} />}
+              />
+            ))}
+
+          <Route
             path="/notifications"
             element={<PagePlaceholder title="navigation.notifications" />}
+          />
+
+          <Route
+            path="/admin/*"
+            element={
+              isAdmin ? (
+                <PagePlaceholder title="common.notFound" />
+              ) : (
+                <Alert severity="error">
+                  {t('auth.accessDenied')}
+                </Alert>
+              )
+            }
           />
 
           <Route

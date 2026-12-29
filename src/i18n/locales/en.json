@@ -8,7 +8,11 @@
   "signIn": "Sign in with Keycloak",
   "signOut": "Sign out",
   "loading": "Checking your session...",
-  "signInError": "Unable to sign in. Please try again."
+  "signInError": "Unable to sign in. Please try again.",
+  "loadingProfile": "Loading user profile...",
+"profileLoadError": "Unable to load user profile.",
+"retry": "Try again",
+"accessDenied": "You do not have permission to access this page."
 },
   "navigation": {
     "dashboard": "Home",
@@ -87,5 +91,51 @@
     "waitlisted": "On the waiting list",
     "rejected": "Rejected",
     "cancelled": "Cancelled"
+  },
+  "resources": {
+  "search": "Search resources",
+  "location": "Location",
+  "results": "Number of resources: {{count}}",
+  "empty": "No resources found.",
+  "loadError": "Unable to load resources.",
+  "requiresApproval": "Approval required",
+  "checkInRequired": "Check-in required",
+  "details": "Resource details",
+"back": "Back to resources",
+"detailError": "Unable to load resource details.",
+"inactive": "This resource is inactive."
+},
+"reservationForm": {
+  "heading": "New reservation",
+  "title": "Reservation title",
+  "startAt": "Start date and time",
+  "endAt": "End date and time",
+  "submit": "Book now",
+  "invalidDates": "Select a valid future date and time.",
+  "titleRequired": "Enter a reservation title.",
+  "pending": "Your reservation is pending approval.",
+  "created": "Your reservation has been created.",
+  "createError": "Unable to create the reservation.",
+  "minAdvanceViolated": "This resource requires more advance notice. Please select a later date.",
+"createUnconfirmed": "The reservation could not be confirmed. Check My Reservations before trying again.",
+"minAdvance": "Minimum advance notice: {{duration}}",
+"maxDuration": "Maximum reservation duration: {{duration}}"
+},
+"myReservations": {
+  "empty": "You have no reservations.",
+  "loadError": "Unable to load reservations.",
+  "cancel": "Cancel reservation",
+  "cancelSuccess": "Your reservation has been cancelled.",
+  "cancelError": "Unable to cancel the reservation.",
+  "confirmTitle": "Confirm cancellation",
+  "confirmDescription": "Are you sure you want to cancel this reservation?",
+  "keep": "Keep reservation",
+  "status": {
+    "PENDING": "Pending approval",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled",
+    "NO_SHOW": "No-show"
   }
+}
 }

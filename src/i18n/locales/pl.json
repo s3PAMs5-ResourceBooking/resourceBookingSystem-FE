@@ -8,7 +8,11 @@
   "signIn": "Zaloguj się przez Keycloak",
   "signOut": "Wyloguj się",
   "loading": "Sprawdzanie sesji...",
-  "signInError": "Nie udało się zalogować. Spróbuj ponownie."
+  "signInError": "Nie udało się zalogować. Spróbuj ponownie.",
+  "loadingProfile": "Pobieranie profilu użytkownika...",
+"profileLoadError": "Nie udało się pobrać danych użytkownika.",
+"retry": "Spróbuj ponownie",
+"accessDenied": "Nie masz uprawnień do tej strony."
 },
   "navigation": {
     "dashboard": "Strona główna",
@@ -89,5 +93,51 @@
     "waitlisted": "Na liście oczekujących",
     "rejected": "Odrzucona",
     "cancelled": "Anulowana"
+  },
+  "resources": {
+  "search": "Wyszukaj zasoby",
+  "location": "Lokalizacja",
+  "results": "Liczba zasobów: {{count}}",
+  "empty": "Nie znaleziono zasobów.",
+  "loadError": "Nie udało się pobrać zasobów.",
+  "requiresApproval": "Wymaga akceptacji",
+  "checkInRequired": "Wymaga potwierdzenia obecności",
+  "details": "Szczegóły zasobu",
+"back": "Powrót do zasobów",
+"detailError": "Nie udało się pobrać szczegółów zasobu.",
+"inactive": "Zasób jest nieaktywny."
+},
+"reservationForm": {
+  "heading": "Nowa rezerwacja",
+  "title": "Tytuł rezerwacji",
+  "startAt": "Data i godzina rozpoczęcia",
+  "endAt": "Data i godzina zakończenia",
+  "submit": "Zarezerwuj",
+  "invalidDates": "Wybierz prawidłowy termin w przyszłości.",
+  "titleRequired": "Podaj tytuł rezerwacji.",
+  "pending": "Rezerwacja oczekuje na akceptację.",
+  "created": "Rezerwacja została utworzona.",
+  "createError": "Nie udało się utworzyć rezerwacji.",
+  "minAdvanceViolated": "Ten zasób wymaga rezerwacji z większym wyprzedzeniem. Wybierz późniejszy termin.",
+"createUnconfirmed": "Nie udało się potwierdzić utworzenia rezerwacji. Sprawdź zakładkę Moje rezerwacje przed ponowieniem próby.",
+"minAdvance": "Minimalne wyprzedzenie rezerwacji: {{duration}}",
+"maxDuration": "Maksymalny czas rezerwacji: {{duration}}"
+},
+"myReservations": {
+  "empty": "Nie masz żadnych rezerwacji.",
+  "loadError": "Nie udało się pobrać rezerwacji.",
+  "cancel": "Anuluj rezerwację",
+  "cancelSuccess": "Rezerwacja została anulowana.",
+  "cancelError": "Nie udało się anulować rezerwacji.",
+  "confirmTitle": "Potwierdź anulowanie",
+  "confirmDescription": "Czy na pewno chcesz anulować tę rezerwację?",
+  "keep": "Zachowaj rezerwację",
+  "status": {
+    "PENDING": "Oczekuje na akceptację",
+    "APPROVED": "Zatwierdzona",
+    "REJECTED": "Odrzucona",
+    "CANCELLED": "Anulowana",
+    "NO_SHOW": "Nieobecność"
   }
+}
 }
