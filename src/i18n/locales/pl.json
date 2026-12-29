@@ -50,25 +50,36 @@
     "seeAll": "Zobacz wszystkie",
     "demoData": "Dane przykładowe"
   },
-  "dashboard": {
-    "greeting": "Cześć!",
-    "description": "Sprawdź swoje rezerwacje i dostępność zasobów.",
-    "calendarPreview": "Przegląd kalendarza",
-    "newReservation": "Nowa rezerwacja",
-    "upcomingReservations": "Nadchodzące rezerwacje",
-    "pendingApproval": "Oczekujące na akceptację",
-    "waitingList": "Lista oczekujących",
-    "availableResources": "Dostępne zasoby",
-    "dailySchedule": "Kalendarz i plan dnia",
-    "greetingWithName": "Cześć, {{name}}!",
-    "availability": {
-  "title": "Dostępność dzisiaj",
-  "available": "Dostępne",
-  "reserved": "Zarezerwowane",
-  "pending": "Oczekujące"
-},
-    "noReservations": "Brak rezerwacji w tym dniu.",
-    "popularResources": "Popularne zasoby",
+"dashboard": {
+  "greeting": "Cześć!",
+  "description": "Sprawdź swoje rezerwacje i dostępność zasobów.",
+  "calendarPreview": "Przegląd kalendarza",
+  "newReservation": "Nowa rezerwacja",
+  "upcomingReservations": "Nadchodzące rezerwacje",
+  "pendingApproval": "Oczekujące na akceptację",
+  "waitingList": "Lista oczekujących",
+  "availableResources": "Dostępne zasoby",
+  "dailySchedule": "Kalendarz i plan dnia",
+  "greetingWithName": "Cześć, {{name}}!",
+  "noUpcomingReservations": "Nie masz nadchodzących rezerwacji.",
+  "noNotifications": "Nie masz żadnych powiadomień.",
+"notificationsLoadError": "Nie udało się pobrać powiadomień.",
+"resourceCategoriesTitle": "Kategorie zasobów",
+"noResourceTypes": "Brak kategorii zasobów.",
+"resourceTypesLoadError": "Nie udało się pobrać kategorii zasobów.",
+  "availability": {
+    "title": "Dostępność dzisiaj",
+    "available": "Dostępne",
+    "reserved": "Zarezerwowane",
+    "pending": "Oczekujące"
+  },
+  "catalogResources": "Zasoby w katalogu",
+  "retry": "Ponów",
+  "statsLoadError": "Nie udało się pobrać części statystyk.",
+  "noReservations": "Brak rezerwacji w tym dniu.",
+  "popularResources": "Popularne zasoby",
+
+
 "resourceCategories": {
   "rooms": "Sale konferencyjne",
   "vehicles": "Samochody",
@@ -105,7 +116,10 @@
   "details": "Szczegóły zasobu",
 "back": "Powrót do zasobów",
 "detailError": "Nie udało się pobrać szczegółów zasobu.",
-"inactive": "Zasób jest nieaktywny."
+"inactive": "Zasób jest nieaktywny.",
+"category": "Kategoria",
+"allCategories": "Wszystkie kategorie",
+"selectedCategory": "Wybrana kategoria"
 },
 "reservationForm": {
   "heading": "Nowa rezerwacja",

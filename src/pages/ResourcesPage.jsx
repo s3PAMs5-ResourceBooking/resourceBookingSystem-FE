@@ -13,6 +13,7 @@ import {
   Alert,
   CircularProgress,
   Pagination,
+  MenuItem,
 } from '@mui/material';
 
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
@@ -20,6 +21,7 @@ import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 
 import { useResources } from '../hooks/useResources';
+import { useResourceTypes } from '../hooks/useResourceTypes';
 
 export default function ResourcesPage() {
   const { t } = useTranslation();
@@ -27,6 +29,13 @@ export default function ResourcesPage() {
 
   const q = searchParams.get('q') ?? '';
   const location = searchParams.get('location') ?? '';
+  const typeId = searchParams.get('typeId') ?? '';
+
+  const {
+    resourceTypes,
+    isLoading: typesLoading,
+    error: typesError,
+  } = useResourceTypes();
 
   const requestedPage = Number(searchParams.get('page') ?? 0);
 
@@ -42,7 +51,7 @@ export default function ResourcesPage() {
     error,
     isLoading,
     reload,
-  } = useResources({ q, location, page, size: 12 });
+  } = useResources({ q, location, typeId, page, size: 12 });
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -55,7 +64,22 @@ export default function ResourcesPage() {
 
     if (query) params.set('q', query);
     if (place) params.set('location', place);
+    if (typeId) params.set('typeId', typeId);
 
+    setSearchParams(params);
+  };
+
+  const handleTypeChange = (event) => {
+    const params = new URLSearchParams(searchParams);
+    const selectedTypeId = event.target.value;
+
+    if (selectedTypeId) {
+      params.set('typeId', selectedTypeId);
+    } else {
+      params.delete('typeId');
+    }
+
+    params.delete('page');
     setSearchParams(params);
   };
 
@@ -80,7 +104,8 @@ export default function ResourcesPage() {
           display: 'grid',
           gridTemplateColumns: {
             xs: '1fr',
-            sm: '1fr 1fr auto',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            lg: 'repeat(3, minmax(0, 1fr)) auto',
           },
           gap: 2,
         }}
@@ -98,6 +123,39 @@ export default function ResourcesPage() {
           defaultValue={location}
           size="small"
         />
+
+        <TextField
+          select
+          label={t('resources.category')}
+          value={typeId}
+          onChange={handleTypeChange}
+          size="small"
+          fullWidth
+          disabled={typesLoading}
+          error={Boolean(typesError)}
+          helperText={
+            typesError
+              ? t('dashboard.resourceTypesLoadError')
+              : undefined
+          }
+        >
+          <MenuItem value="">
+            {t('resources.allCategories')}
+          </MenuItem>
+
+          {typeId &&
+            !resourceTypes.some((type) => type.id === typeId) && (
+              <MenuItem value={typeId}>
+                {t('resources.selectedCategory')}
+              </MenuItem>
+            )}
+
+          {resourceTypes.map((type) => (
+            <MenuItem key={type.id} value={type.id}>
+              {type.name}
+            </MenuItem>
+          ))}
+        </TextField>
 
         <Button
           type="submit"
@@ -168,7 +226,10 @@ export default function ResourcesPage() {
                       </Typography>
 
                       {resource.type?.name && (
-                        <Typography color="text.secondary" variant="body2">
+                        <Typography
+                          color="text.secondary"
+                          variant="body2"
+                        >
                           {resource.type.name}
                         </Typography>
                       )}
@@ -180,6 +241,7 @@ export default function ResourcesPage() {
                           sx={{ alignItems: 'center' }}
                         >
                           <LocationOnOutlined fontSize="small" />
+
                           <Typography variant="body2">
                             {resource.location}
                           </Typography>

@@ -10,27 +10,22 @@ import {
   Chip,
   Button,
   Divider,
+  CircularProgress,
+  Alert,
 } from '@mui/material';
 
-import MeetingRoomOutlined from '@mui/icons-material/MeetingRoomOutlined';
-import DirectionsCarOutlined from '@mui/icons-material/DirectionsCarOutlined';
-import ComputerOutlined from '@mui/icons-material/ComputerOutlined';
-
-import { mockReservations } from '../data/mockReservations';
-
-const resourceIcons = {
-  room: MeetingRoomOutlined,
-  vehicle: DirectionsCarOutlined,
-  workstation: ComputerOutlined,
-};
+import EventNoteOutlined from '@mui/icons-material/EventNoteOutlined';
 
 const statusColors = {
-  approved: 'success',
-  pending: 'warning',
-  waitlisted: 'info',
+  APPROVED: 'success',
+  PENDING: 'warning',
 };
 
-export default function UpcomingReservations() {
+export default function UpcomingReservations({
+  reservations = [],
+  isLoading = false,
+  error = null,
+}) {
   const { t, i18n } = useTranslation();
 
   const locale = i18n.resolvedLanguage === 'en'
@@ -39,6 +34,11 @@ export default function UpcomingReservations() {
 
   const dateFormatter = new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
+  });
+
+  const timeFormatter = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
   });
 
   return (
@@ -63,72 +63,91 @@ export default function UpcomingReservations() {
             </Button>
           </Box>
 
-          <Stack spacing={2} divider={<Divider flexItem />}>
-            {mockReservations.map((reservation) => {
-              const Icon = resourceIcons[reservation.type];
+          {isLoading ? (
+            <Box sx={{ display: 'grid', placeItems: 'center', py: 2 }}>
+              <CircularProgress size={24} />
+            </Box>
+          ) : error ? (
+            <Alert severity="warning">
+              {t('myReservations.loadError')}
+            </Alert>
+          ) : reservations.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              {t('dashboard.noUpcomingReservations')}
+            </Typography>
+          ) : (
+            <Stack spacing={2} divider={<Divider flexItem />}>
+              {reservations.map((reservation) => {
+                const start = new Date(reservation.startAt);
+                const end = new Date(reservation.endAt);
 
-              return (
-                <Stack
-                  key={reservation.id}
-                  direction="row"
-                  spacing={1.5}
-                  alignItems="center"
-                >
-                  <Box
-                    sx={{
-                      width: 52,
-                      height: 52,
-                      flexShrink: 0,
-                      bgcolor: 'action.hover',
-                      color: 'primary.main',
-                      borderRadius: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
+                const sameDay =
+                  start.toDateString() === end.toDateString();
+
+                return (
+                  <Stack
+                    key={reservation.id}
+                    direction="row"
+                    spacing={1.5}
+                    alignItems="center"
                   >
-                    <Icon />
-                  </Box>
-
-                  <Box
-                    sx={{
-                      flex: 1,
-                      minWidth: 0,
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      alignItems: 'center',
-                      gap: 1,
-                    }}
-                  >
-                    <Box sx={{ flex: '1 1 150px' }}>
-                      <Typography fontWeight={600}>
-                        {reservation.name}
-                      </Typography>
-
-                      <Typography variant="body2" color="text.secondary">
-                        {dateFormatter.format(
-                          new Date(`${reservation.date}T12:00:00`)
-                        )}
-                        {', '}
-                        {reservation.startTime}–{reservation.endTime}
-                      </Typography>
-
-                      <Typography variant="caption" color="text.secondary">
-                        {reservation.location}
-                      </Typography>
+                    <Box
+                      sx={{
+                        width: 52,
+                        height: 52,
+                        flexShrink: 0,
+                        bgcolor: 'action.hover',
+                        color: 'primary.main',
+                        borderRadius: 1,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <EventNoteOutlined />
                     </Box>
 
-                    <Chip
-                      label={t(`status.${reservation.status}`)}
-                      color={statusColors[reservation.status]}
-                      variant="outlined"
-                      size="small"
-                    />
-                  </Box>
-                </Stack>
-              );
-            })}
-          </Stack>
+                    <Box
+                      sx={{
+                        flex: 1,
+                        minWidth: 0,
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
+                    >
+                      <Box sx={{ flex: '1 1 150px' }}>
+                        <Typography fontWeight={600}>
+                          {reservation.resource?.name}
+                        </Typography>
+
+                        <Typography variant="body2" color="text.secondary">
+                          {dateFormatter.format(start)}
+                          {', '}
+                          {timeFormatter.format(start)}
+                          {' – '}
+                          {!sameDay && `${dateFormatter.format(end)}, `}
+                          {timeFormatter.format(end)}
+                        </Typography>
+
+                        <Typography variant="caption" color="text.secondary">
+                          {reservation.resource?.location}
+                        </Typography>
+                      </Box>
+
+                      <Chip
+                        label={t(`status.${reservation.status.toLowerCase()}`)}
+                        color={statusColors[reservation.status] ?? 'default'}
+                        variant="outlined"
+                        size="small"
+                      />
+                    </Box>
+                  </Stack>
+                );
+              })}
+            </Stack>
+          )}
         </Stack>
       </CardContent>
     </Card>
