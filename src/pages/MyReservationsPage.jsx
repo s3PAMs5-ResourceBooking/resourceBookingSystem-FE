@@ -136,6 +136,13 @@ export default function MyReservationsPage() {
                     {' – '}
                     {formatDate(reservation.endAt)}
                   </Typography>
+
+                  {reservation.status === 'REJECTED' && reservation.rejectReason && (
+  <Alert severity="error" sx={{ mt: 1 }}>
+    <strong>{t('myReservations.rejectReason')}:</strong>{' '}
+    {reservation.rejectReason}
+  </Alert>
+)}
                 </Stack>
 
                 <Stack spacing={2}>

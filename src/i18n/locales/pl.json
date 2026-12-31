@@ -50,6 +50,19 @@
     "seeAll": "Zobacz wszystkie",
     "demoData": "Dane przykładowe"
   },
+  "approvals": {
+  "total": "Liczba oczekujących wniosków",
+  "empty": "Brak wniosków oczekujących na akceptację.",
+  "loadError": "Nie udało się pobrać wniosków.",
+  "approve": "Akceptuj",
+  "reject": "Odrzuć",
+  "confirmApprove": "Czy zatwierdzić rezerwację?",
+  "confirmReject": "Czy odrzucić rezerwację?",
+  "reason": "Powód odrzucenia",
+  "cancel": "Anuluj",
+  "confirm": "Potwierdź",
+  "actionError": "Nie udało się potwierdzić operacji. Odśwież listę i sprawdź status rezerwacji."
+},
 "dashboard": {
   "greeting": "Cześć!",
   "description": "Sprawdź swoje rezerwacje i dostępność zasobów.",
@@ -147,10 +160,12 @@
   "confirmTitle": "Potwierdź anulowanie",
   "confirmDescription": "Czy na pewno chcesz anulować tę rezerwację?",
   "keep": "Zachowaj rezerwację",
+     "rejectReason": "Powód odrzucenia",
   "status": {
     "PENDING": "Oczekuje na akceptację",
     "APPROVED": "Zatwierdzona",
     "REJECTED": "Odrzucona",
+ 
     "CANCELLED": "Anulowana",
     "NO_SHOW": "Nieobecność"
   }

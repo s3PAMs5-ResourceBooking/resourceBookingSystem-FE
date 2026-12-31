@@ -50,6 +50,19 @@
     "seeAll": "View all",
     "demoData": "Sample data"
   },
+  "approvals": {
+  "total": "Pending requests",
+  "empty": "No requests awaiting approval.",
+  "loadError": "Failed to load approval requests.",
+  "approve": "Approve",
+  "reject": "Reject",
+  "confirmApprove": "Approve this reservation?",
+  "confirmReject": "Reject this reservation?",
+  "reason": "Reason for rejection",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "actionError": "The operation could not be confirmed. Refresh the list and check the reservation status."
+},
  "dashboard": {
   "greeting": "Hello!",
   "description": "Check your reservations and resource availability.",
@@ -143,10 +156,12 @@
   "confirmTitle": "Confirm cancellation",
   "confirmDescription": "Are you sure you want to cancel this reservation?",
   "keep": "Keep reservation",
+  "rejectReason": "Reason for rejection",
   "status": {
     "PENDING": "Pending approval",
     "APPROVED": "Approved",
     "REJECTED": "Rejected",
+    
     "CANCELLED": "Cancelled",
     "NO_SHOW": "No-show"
   }
