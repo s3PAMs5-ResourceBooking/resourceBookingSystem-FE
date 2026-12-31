@@ -1,118 +1,211 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from 'react-oidc-context';
 import { useTranslation } from 'react-i18next';
-import { useTheme } from '@mui/material/styles';
 
 import {
-  Box,
   Card,
   CardContent,
   Typography,
   Stack,
+  TextField,
+  Button,
+  Alert,
+  CircularProgress,
 } from '@mui/material';
 
-const availability = [
-  { label: 'available', count: 12, color: 'success' },
-  { label: 'reserved', count: 4, color: 'primary' },
-  { label: 'pending', count: 2, color: 'warning' },
-];
+import { getAvailableResources } from '../api/resourcesApi';
+
+function toLocalInput(date) {
+  return new Date(
+    date.getTime() - date.getTimezoneOffset() * 60000
+  ).toISOString().slice(0, 16);
+}
+
+function getInitialRange() {
+  const start = new Date();
+
+  start.setMinutes(0, 0, 0);
+  start.setHours(start.getHours() + 1);
+
+  const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+  return {
+    from: toLocalInput(start),
+    to: toLocalInput(end),
+  };
+}
+
+function toApiRange(range) {
+  return {
+    from: new Date(range.from).toISOString(),
+    to: new Date(range.to).toISOString(),
+  };
+}
 
 export default function ResourceAvailability() {
-  const { t } = useTranslation();
-  const theme = useTheme();
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const accessToken = user?.access_token;
 
-  const total = availability.reduce(
-    (sum, item) => sum + item.count,
-    0
+  const [form, setForm] = useState(getInitialRange);
+  const [query, setQuery] = useState(() => toApiRange(form));
+  const [result, setResult] = useState(null);
+  const [invalidRange, setInvalidRange] = useState(false);
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const controller = new AbortController();
+
+    getAvailableResources(
+      accessToken,
+      query,
+      controller.signal
+    )
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setResult({ query, data, error: null });
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          setResult({ query, data: null, error });
+        }
+      });
+
+    return () => controller.abort();
+  }, [accessToken, query]);
+
+  const current = result?.query === query ? result : null;
+
+  const handleChange = (field) => (event) => {
+    setForm((previous) => ({
+      ...previous,
+      [field]: event.target.value,
+    }));
+
+    setInvalidRange(false);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const start = new Date(form.from).getTime();
+    const end = new Date(form.to).getTime();
+
+    if (
+      !Number.isFinite(start) ||
+      !Number.isFinite(end) ||
+      start <= Date.now() ||
+      end <= start
+    ) {
+      setInvalidRange(true);
+      return;
+    }
+
+    setInvalidRange(false);
+    setQuery(toApiRange(form));
+  };
+
+  const dateFormatter = new Intl.DateTimeFormat(
+    i18n.resolvedLanguage,
+    {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    }
   );
-
-  const percentage = total
-    ? Math.round((availability[0].count / total) * 100)
-    : 0;
-
-  let position = 0;
-
-  const segments = availability.map((item) => {
-    const start = position;
-    position += total ? (item.count / total) * 100 : 0;
-
-    return `${theme.palette[item.color].main} ${start}% ${position}%`;
-  });
 
   return (
     <Card variant="outlined">
       <CardContent>
-        <Typography variant="h6" component="h2" fontWeight={700} sx={{ mb: 3 }}>
-          {t('dashboard.availability.title')}
-        </Typography>
+        <Stack spacing={2}>
+          <Typography variant="h6" component="h2" fontWeight={700}>
+            {t('dashboard.availability.title')}
+          </Typography>
 
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 3,
-          }}
-        >
-          <Box
-            role="img"
-            aria-label={`${t('dashboard.availability.available')}: ${percentage}%`}
-            sx={{
-              width: 140,
-              height: 140,
-              borderRadius: '50%',
-              background: total
-                ? `conic-gradient(${segments.join(', ')})`
-                : theme.palette.divider,
-              display: 'grid',
-              placeItems: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Box
-              sx={{
-                width: 108,
-                height: 108,
-                borderRadius: '50%',
-                bgcolor: 'background.paper',
-                display: 'grid',
-                placeContent: 'center',
-                textAlign: 'center',
-              }}
-            >
-              <Typography variant="h4" fontWeight={700}>
-                {percentage}%
-              </Typography>
-            </Box>
-          </Box>
+          <Stack component="form" spacing={2} onSubmit={handleSubmit}>
+            <TextField
+              type="datetime-local"
+              label={t('reservationForm.startAt')}
+              value={form.from}
+              onChange={handleChange('from')}
+              slotProps={{ inputLabel: { shrink: true } }}
+              size="small"
+              required
+              fullWidth
+            />
 
-          <Stack spacing={1.5} sx={{ flex: '1 1 140px' }}>
-            {availability.map((item) => (
-              <Stack
-                key={item.label}
-                direction="row"
-                spacing={1}
-                alignItems="center"
-              >
-                <Box
-                  sx={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: '50%',
-                    bgcolor: `${item.color}.main`,
-                  }}
-                />
+            <TextField
+              type="datetime-local"
+              label={t('reservationForm.endAt')}
+              value={form.to}
+              onChange={handleChange('to')}
+              slotProps={{ inputLabel: { shrink: true } }}
+              size="small"
+              required
+              fullWidth
+            />
 
-                <Typography variant="body2" sx={{ flex: 1 }}>
-                  {t(`dashboard.availability.${item.label}`)}
-                </Typography>
+            {invalidRange && (
+              <Alert severity="error">
+                {t('reservationForm.invalidDates')}
+              </Alert>
+            )}
 
-                <Typography fontWeight={600}>
-                  {item.count}
-                </Typography>
-              </Stack>
-            ))}
+            <Button type="submit" variant="outlined" fullWidth>
+              {t('dashboard.availability.check')}
+            </Button>
           </Stack>
-        </Box>
+
+          {!current ? (
+            <Stack alignItems="center" sx={{ py: 2 }}>
+              <CircularProgress size={24} />
+            </Stack>
+          ) : current.error ? (
+            <Alert severity="warning">
+              {t('dashboard.availability.loadError')}
+            </Alert>
+          ) : (
+            <Stack spacing={1}>
+              <Typography variant="caption" color="text.secondary">
+                {dateFormatter.format(new Date(query.from))}
+                {' – '}
+                {dateFormatter.format(new Date(query.to))}
+              </Typography>
+
+              <Typography
+                variant="h4"
+                color="success.main"
+                fontWeight={700}
+              >
+                {current.data.totalElements}
+              </Typography>
+
+              <Typography variant="body2" color="text.secondary">
+                {t('dashboard.availability.available')}
+              </Typography>
+
+              {current.data.content.map((resource) => (
+                <Button
+                  key={resource.id}
+                  component={Link}
+                  to={`/resources/${resource.id}`}
+                  size="small"
+                  sx={{ justifyContent: 'flex-start' }}
+                >
+                  {resource.name}
+                </Button>
+              ))}
+
+              {current.data.totalElements === 0 && (
+                <Alert severity="info">
+                  {t('dashboard.availability.empty')}
+                </Alert>
+              )}
+            </Stack>
+          )}
+        </Stack>
       </CardContent>
     </Card>
   );

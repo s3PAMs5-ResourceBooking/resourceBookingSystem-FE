@@ -232,9 +232,29 @@ const upcomingCount = upcomingReservations.length;
         ))}
       </Box>
 
-      <Typography variant="caption" color="text.secondary">
-        {t('common.demoData')}
-      </Typography>
+           <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            lg: 'minmax(0, 1fr) minmax(0, 1fr)',
+          },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
+        <UpcomingReservations
+          reservations={upcomingReservations.slice(0, 3)}
+          isLoading={reservationsLoading}
+          error={reservationsError}
+        />
+
+        <DashboardCalendar
+          reservations={reservations}
+          isLoading={reservationsLoading}
+          error={reservationsError}
+        />
+      </Box>
 
       <Box
         sx={{
@@ -247,31 +267,6 @@ const upcomingCount = upcomingReservations.length;
           alignItems: 'start',
         }}
       >
-        <UpcomingReservations
-  reservations={upcomingReservations.slice(0, 3)}
-  isLoading={reservationsLoading}
-  error={reservationsError}
-/>
-        <DashboardCalendar
-  reservations={reservations}
-  isLoading={reservationsLoading}
-  error={reservationsError}
-/>
-      </Box>
-
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            lg: 'minmax(0, 1fr) minmax(0, 1fr)',
-          },
-          gap: 2,
-        }}
-      >
-        <Typography variant="caption" color="text.secondary">
-  {t('common.demoData')}
-</Typography>
         <QuickActions />
         <DashboardNotifications />
       </Box>
@@ -284,6 +279,7 @@ const upcomingCount = upcomingReservations.length;
             lg: 'minmax(0, 1.65fr) minmax(0, 1fr)',
           },
           gap: 2,
+          alignItems: 'start',
         }}
       >
         <PopularResources />

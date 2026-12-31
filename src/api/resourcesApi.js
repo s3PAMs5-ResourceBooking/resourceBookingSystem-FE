@@ -49,3 +49,21 @@ export function getResourceOccupancy(
     { signal }
   );
 }
+export function getAvailableResources(
+  accessToken,
+  { from, to, page = 0, size = 3 },
+  signal
+) {
+  const params = new URLSearchParams({
+    from,
+    to,
+    page: String(page),
+    size: String(size),
+  });
+
+  return apiRequest(
+    `/api/resources/available?${params}`,
+    accessToken,
+    { signal }
+  );
+}

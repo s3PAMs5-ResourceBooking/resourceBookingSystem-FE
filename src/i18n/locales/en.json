@@ -64,12 +64,13 @@
 "resourceCategoriesTitle": "Resource categories",
 "noResourceTypes": "No resource categories available.",
 "resourceTypesLoadError": "Resource categories could not be loaded.",
-  "availability": {
-    "title": "Today's availability",
-    "available": "Available",
-    "reserved": "Reserved",
-    "pending": "Pending"
-  },
+ "availability": {
+  "title": "Availability for selected period",
+  "available": "Available resources",
+  "check": "Check availability",
+  "loadError": "Availability could not be checked.",
+  "empty": "No resources available for this period."
+},
   "catalogResources": "Resources in catalog",
   "retry": "Retry",
   "statsLoadError": "Some statistics could not be loaded.",
