@@ -67,12 +67,13 @@
 "resourceCategoriesTitle": "Kategorie zasobów",
 "noResourceTypes": "Brak kategorii zasobów.",
 "resourceTypesLoadError": "Nie udało się pobrać kategorii zasobów.",
-  "availability": {
-    "title": "Dostępność dzisiaj",
-    "available": "Dostępne",
-    "reserved": "Zarezerwowane",
-    "pending": "Oczekujące"
-  },
+ "availability": {
+  "title": "Dostępność w wybranym terminie",
+  "available": "Dostępne zasoby",
+  "check": "Sprawdź dostępność",
+  "loadError": "Nie udało się sprawdzić dostępności.",
+  "empty": "Brak dostępnych zasobów w tym terminie."
+},
   "catalogResources": "Zasoby w katalogu",
   "retry": "Ponów",
   "statsLoadError": "Nie udało się pobrać części statystyk.",
