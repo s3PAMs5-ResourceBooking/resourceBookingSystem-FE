@@ -18,6 +18,7 @@ import {
 
 import AppLayout from './layout/AppLayout';
 import ApprovalsPage from './admin/ApprovalsPage';
+import AdminResourcesPage from './admin/AdminResourcesPage';
 
 import {
   userNavigation,
@@ -159,7 +160,9 @@ function AuthenticatedApp() {
       element={
         path === '/admin/approvals'
           ? <ApprovalsPage />
-          : <PagePlaceholder title={label} />
+          : path === '/admin/resources'
+            ? <AdminResourcesPage />
+            : <PagePlaceholder title={label} />
       }
     />
   ))}

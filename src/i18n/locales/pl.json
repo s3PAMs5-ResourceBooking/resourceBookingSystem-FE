@@ -169,5 +169,32 @@
     "CANCELLED": "Anulowana",
     "NO_SHOW": "Nieobecność"
   }
+},
+"adminResources": {
+  "name": "Nazwa zasobu",
+  "status": "Status",
+  "active": "Aktywny",
+  "inactive": "Nieaktywny",
+  "approval": "Wymaga akceptacji",
+  "checkIn": "Wymaga check-in",
+  "yes": "Tak",
+  "no": "Nie",
+  "edit": "Edycja"
+},
+"resourcePhotos": {
+  "title": "Zdjęcia",
+  "select": "Wybierz zdjęcie",
+  "upload": "Prześlij zdjęcie",
+  "preview": "Podgląd zdjęcia",
+  "delete": "Usuń zdjęcie",
+  "close": "Zamknij",
+  "empty": "Ten zasób nie posiada jeszcze zdjęć.",
+  "invalidType": "Dozwolone formaty to JPEG, PNG i WebP.",
+  "tooLarge": "Zdjęcie nie może przekraczać 5 MB.",
+  "uploadSuccess": "Zdjęcie zostało dodane.",
+  "uploadError": "Nie udało się dodać zdjęcia.",
+  "deleteSuccess": "Zdjęcie zostało usunięte.",
+  "deleteError": "Nie udało się usunąć zdjęcia.",
+  "confirmDelete": "Czy na pewno chcesz usunąć zdjęcie?"
 }
 }
