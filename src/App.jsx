@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 
 import AppLayout from './layout/AppLayout';
+import ApprovalsPage from './admin/ApprovalsPage';
 
 import {
   userNavigation,
@@ -150,14 +151,18 @@ function AuthenticatedApp() {
             element={<ResourceDetailsPage />}
           />
 
-          {isAdmin &&
-            adminNavigation.map(({ path, label }) => (
-              <Route
-                key={path}
-                path={path}
-                element={<PagePlaceholder title={label} />}
-              />
-            ))}
+         {isAdmin &&
+  adminNavigation.map(({ path, label }) => (
+    <Route
+      key={path}
+      path={path}
+      element={
+        path === '/admin/approvals'
+          ? <ApprovalsPage />
+          : <PagePlaceholder title={label} />
+      }
+    />
+  ))}
 
           <Route
             path="/notifications"
