@@ -165,5 +165,32 @@
     "CANCELLED": "Cancelled",
     "NO_SHOW": "No-show"
   }
+},
+"adminResources": {
+  "name": "Resource name",
+  "status": "Status",
+  "active": "Active",
+  "inactive": "Inactive",
+  "approval": "Requires approval",
+  "checkIn": "Requires check-in",
+  "yes": "Yes",
+  "no": "No",
+  "edit": "Edit"
+},
+"resourcePhotos": {
+  "title": "Photos",
+  "select": "Select photo",
+  "upload": "Upload photo",
+  "preview": "Photo preview",
+  "delete": "Delete photo",
+  "close": "Close",
+  "empty": "This resource has no photos yet.",
+  "invalidType": "Supported formats are JPEG, PNG and WebP.",
+  "tooLarge": "The photo cannot exceed 5 MB.",
+  "uploadSuccess": "Photo uploaded successfully.",
+  "uploadError": "Failed to upload photo.",
+  "deleteSuccess": "Photo deleted successfully.",
+  "deleteError": "Failed to delete photo.",
+  "confirmDelete": "Are you sure you want to delete this photo?"
 }
 }

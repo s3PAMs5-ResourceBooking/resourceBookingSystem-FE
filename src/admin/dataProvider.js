@@ -5,20 +5,32 @@ export function createDataProvider(accessToken) {
     supportAbortSignal: true,
 
     async getList(resource, params) {
-      if (resource !== 'approvals') {
-        throw new Error(`Unsupported resource: ${resource}`);
-      }
-
       const { page = 1, perPage = 10 } = params.pagination ?? {};
 
       const query = new URLSearchParams({
-        status: 'PENDING',
         page: String(page - 1),
         size: String(perPage),
       });
 
+      let endpoint;
+
+      if (resource === 'approvals') {
+        endpoint = '/api/admin/reservations';
+        query.set('status', 'PENDING');
+      } else if (resource === 'resources') {
+        endpoint = '/api/admin/resources';
+
+        const { q, location, typeId } = params.filter ?? {};
+
+        if (q) query.set('q', q);
+        if (location) query.set('location', location);
+        if (typeId) query.set('typeId', typeId);
+      } else {
+        throw new Error(`Unsupported resource: ${resource}`);
+      }
+
       const response = await apiRequest(
-        `/api/admin/reservations?${query}`,
+        `${endpoint}?${query}`,
         accessToken,
         { signal: params.signal }
       );

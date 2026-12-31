@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
-import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
+import ResourcePhoto from '../components/ResourcePhoto';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 
 import { useResources } from '../hooks/useResources';
@@ -208,18 +208,7 @@ export default function ResourcesPage() {
                 <Card key={resource.id} variant="outlined">
                   <CardContent>
                     <Stack spacing={2}>
-                      <Box
-                        sx={{
-                          height: 110,
-                          display: 'grid',
-                          placeItems: 'center',
-                          bgcolor: 'action.hover',
-                          color: 'primary.main',
-                          borderRadius: 2,
-                        }}
-                      >
-                        <Inventory2Outlined fontSize="large" />
-                      </Box>
+                     <ResourcePhoto resource={resource} height={160} />
 
                       <Typography variant="h6" component="h2">
                         {resource.name}

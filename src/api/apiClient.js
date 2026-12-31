@@ -25,7 +25,9 @@ export async function apiRequest(path, accessToken, options = {}) {
   const headers = new Headers(options.headers);
 
   headers.set('Authorization', `Bearer ${accessToken}`);
+  if (!headers.has('Accept')) {
   headers.set('Accept', 'application/json');
+}
 
   if (options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
@@ -45,6 +47,8 @@ export async function apiRequest(path, accessToken, options = {}) {
   if (response.status === 204) {
     return null;
   }
-
+if (headers.get('Accept') === 'image/*') {
+  return response.blob();
+}
   return response.json();
 }
