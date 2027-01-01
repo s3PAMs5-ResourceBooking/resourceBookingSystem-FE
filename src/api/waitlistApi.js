@@ -41,3 +41,18 @@ export async function getWaitingCount(accessToken, signal) {
 
   return count;
 }
+
+export function joinWaitlist(accessToken, entry) {
+  return apiRequest('/api/waitlist', accessToken, {
+    method: 'POST',
+    body: JSON.stringify(entry),
+  });
+}
+
+export function leaveWaitlist(accessToken, id) {
+  return apiRequest(
+    `/api/waitlist/${encodeURIComponent(id)}`,
+    accessToken,
+    { method: 'DELETE' }
+  );
+}

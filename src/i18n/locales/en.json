@@ -192,5 +192,50 @@
   "deleteSuccess": "Photo deleted successfully.",
   "deleteError": "Failed to delete photo.",
   "confirmDelete": "Are you sure you want to delete this photo?"
+},
+"calendar": {
+  "description": "View your reservations and plan new ones.",
+  "reservation": "Reservation",
+  "showAllStatuses": "Show all statuses",
+  "empty": "No reservations in the selected period.",
+  "start": "Start",
+  "end": "End",
+  "close": "Close"
+},
+"notifications": {
+  "description": "View notifications related to your reservations.",
+  "all": "All",
+  "unread": "Unread",
+  "unreadCount": "Unread: {{count}}",
+  "markRead": "Mark as read",
+  "markAllRead": "Mark all as read",
+  "noUnread": "No unread notifications.",
+  "updateError": "Failed to update notifications."
+},
+"waitlist": {
+  "description": "Manage your requests for available time slots.",
+  "refresh": "Refresh",
+  "empty": "You have no waitlist entries.",
+  "loadError": "Failed to load the waitlist.",
+  "position": "Queue position: {{position}}",
+  "holdUntil": "Time slot reserved for you until: {{date}}",
+  "offerExpired": "The reservation window has expired.",
+  "join": "Join waitlist",
+  "joined": "Successfully joined the waitlist.",
+  "alreadyJoined": "You are already on the waitlist.",
+  "slotAvailable": "The slot is now available. Try booking again.",
+  "conflict": "This slot is occupied. You can join the waitlist.",
+  "claim": "Book time slot",
+  "leave": "Leave waitlist",
+  "leaveConfirm": "Are you sure you want to leave the waitlist?",
+  "left": "Successfully left the waitlist.",
+  "actionError": "The operation failed.",
+  "status": {
+    "WAITING": "Waiting",
+    "NOTIFIED": "Slot available",
+    "FULFILLED": "Fulfilled",
+    "EXPIRED": "Expired",
+    "CANCELLED": "Cancelled"
+  }
 }
 }

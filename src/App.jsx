@@ -19,6 +19,8 @@ import {
 import AppLayout from './layout/AppLayout';
 import ApprovalsPage from './admin/ApprovalsPage';
 import AdminResourcesPage from './admin/AdminResourcesPage';
+import CalendarPage from './pages/CalendarPage';
+import NotificationsPage from './pages/NotificationsPage';
 
 import {
   userNavigation,
@@ -32,6 +34,7 @@ import LoginPage from './pages/LoginPage';
 import ResourcesPage from './pages/ResourcesPage';
 import MyReservationsPage from './pages/MyReservationsPage';
 import ResourceDetailsPage from './pages/ResourceDetailsPage';
+import WaitlistPage from './pages/WaitlistPage';
 
 function PagePlaceholder({ title }) {
   const { t } = useTranslation();
@@ -140,9 +143,13 @@ function AuthenticatedApp() {
     ? <DashboardPage />
     : path === '/resources'
       ? <ResourcesPage />
-      : path === '/reservations'
-        ? <MyReservationsPage />
-        : <PagePlaceholder title={label} />
+     : path === '/reservations'
+  ? <MyReservationsPage />
+  : path === '/calendar'
+  ? <CalendarPage />
+  : path === '/waitlist'
+    ? <WaitlistPage />
+    : <PagePlaceholder title={label} />
 }
             />
           ))}
@@ -168,9 +175,9 @@ function AuthenticatedApp() {
   ))}
 
           <Route
-            path="/notifications"
-            element={<PagePlaceholder title="navigation.notifications" />}
-          />
+  path="/notifications"
+  element={<NotificationsPage />}
+/>
 
           <Route
             path="/admin/*"
