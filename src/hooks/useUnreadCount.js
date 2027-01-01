@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from 'react-oidc-context';
 
-import { getUnreadCount } from '../api/notificationsApi';
+import { getUnreadCount, NOTIFICATIONS_CHANGED } from '../api/notificationsApi';
 
 export function useUnreadCount() {
   const { user } = useAuth();
   const accessToken = user?.access_token;
 
   const [unreadCount, setUnreadCount] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setAttempt((value) => value + 1);
+
+    window.addEventListener(NOTIFICATIONS_CHANGED, refresh);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, refresh);
+  }, []);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -27,7 +35,7 @@ export function useUnreadCount() {
       });
 
     return () => controller.abort();
-  }, [accessToken]);
+  }, [accessToken, attempt]);
 
   return unreadCount;
 }

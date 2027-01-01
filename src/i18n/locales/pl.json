@@ -196,5 +196,50 @@
   "deleteSuccess": "Zdjęcie zostało usunięte.",
   "deleteError": "Nie udało się usunąć zdjęcia.",
   "confirmDelete": "Czy na pewno chcesz usunąć zdjęcie?"
+},
+"calendar": {
+  "description": "Przeglądaj swoje rezerwacje i planuj kolejne.",
+  "reservation": "Rezerwacja",
+  "showAllStatuses": "Pokaż wszystkie statusy",
+  "empty": "Brak rezerwacji w wybranym okresie.",
+  "start": "Rozpoczęcie",
+  "end": "Zakończenie",
+  "close": "Zamknij"
+},
+"notifications": {
+  "description": "Przeglądaj powiadomienia dotyczące Twoich rezerwacji.",
+  "all": "Wszystkie",
+  "unread": "Nieprzeczytane",
+  "unreadCount": "Nieprzeczytane: {{count}}",
+  "markRead": "Oznacz jako przeczytane",
+  "markAllRead": "Oznacz wszystkie jako przeczytane",
+  "noUnread": "Brak nieprzeczytanych powiadomień.",
+  "updateError": "Nie udało się zaktualizować powiadomień."
+},
+"waitlist": {
+  "description": "Zarządzaj oczekiwaniem na dostępne terminy.",
+  "refresh": "Odśwież",
+  "empty": "Nie masz wpisów na liście oczekujących.",
+  "loadError": "Nie udało się pobrać listy oczekujących.",
+  "position": "Pozycja w kolejce: {{position}}",
+  "holdUntil": "Termin dostępny dla Ciebie do: {{date}}",
+  "offerExpired": "Czas na rezerwację terminu upłynął.",
+  "join": "Dołącz do listy oczekujących",
+  "joined": "Dodano do listy oczekujących.",
+  "alreadyJoined": "Jesteś już na liście oczekujących.",
+  "slotAvailable": "Termin jest już dostępny. Ponów rezerwację.",
+  "conflict": "Termin jest zajęty. Możesz dołączyć do kolejki.",
+  "claim": "Zarezerwuj termin",
+  "leave": "Zrezygnuj z oczekiwania",
+  "leaveConfirm": "Czy na pewno chcesz opuścić kolejkę?",
+  "left": "Opuszczono kolejkę.",
+  "actionError": "Nie udało się wykonać operacji.",
+  "status": {
+    "WAITING": "Oczekuje",
+    "NOTIFIED": "Termin dostępny",
+    "FULFILLED": "Zrealizowano",
+    "EXPIRED": "Wygasło",
+    "CANCELLED": "Anulowano"
+  }
 }
 }
