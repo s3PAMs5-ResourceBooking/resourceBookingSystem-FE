@@ -21,6 +21,8 @@ import ApprovalsPage from './admin/ApprovalsPage';
 import AdminResourcesPage from './admin/AdminResourcesPage';
 import CalendarPage from './pages/CalendarPage';
 import NotificationsPage from './pages/NotificationsPage';
+import AdminResourceTypesPage from './admin/AdminResourceTypesPage';
+import AdminUsersPage from './admin/AdminUsersPage';
 
 import {
   userNavigation,
@@ -167,9 +169,13 @@ function AuthenticatedApp() {
       element={
         path === '/admin/approvals'
           ? <ApprovalsPage />
-          : path === '/admin/resources'
-            ? <AdminResourcesPage />
-            : <PagePlaceholder title={label} />
+         : path === '/admin/resources'
+  ? <AdminResourcesPage />
+  : path === '/admin/resource-types'
+  ? <AdminResourceTypesPage />
+  : path === '/admin/users'
+    ? <AdminUsersPage />
+    : <PagePlaceholder title={label} />
       }
     />
   ))}
