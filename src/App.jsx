@@ -37,6 +37,9 @@ import ResourcesPage from './pages/ResourcesPage';
 import MyReservationsPage from './pages/MyReservationsPage';
 import ResourceDetailsPage from './pages/ResourceDetailsPage';
 import WaitlistPage from './pages/WaitlistPage';
+import AdminStatisticsPage from './admin/AdminStatisticsPage';
+import AdminLogsPage from './admin/AdminLogsPage';
+import AdminPoliciesPage from './admin/AdminPoliciesPage';
 
 function PagePlaceholder({ title }) {
   const { t } = useTranslation();
@@ -175,6 +178,12 @@ function AuthenticatedApp() {
   ? <AdminResourceTypesPage />
   : path === '/admin/users'
     ? <AdminUsersPage />
+    : path === '/admin/statistics'
+  ? <AdminStatisticsPage />
+: path === '/admin/logs'
+  ? <AdminLogsPage />
+: path === '/admin/policies'
+  ? <AdminPoliciesPage />
     : <PagePlaceholder title={label} />
       }
     />
