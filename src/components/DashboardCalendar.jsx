@@ -121,10 +121,10 @@ export default function DashboardCalendar({
                 boxShadow: `inset 0 -3px 0 ${theme.palette.primary.main}`,
               },
 
-              '& .dashboard-selected-day': {
-                outline: `2px solid ${theme.palette.primary.main}`,
-                outlineOffset: '-2px',
-              },
+             [`& [role="cell"][data-date="${selectedDate}"]`]: {
+  outline: `2px solid ${theme.palette.primary.main}`,
+  outlineOffset: '-2px',
+},
             })}
           >
             <EventCalendar
@@ -144,23 +144,14 @@ export default function DashboardCalendar({
                 setSelectedDate(getDateKey(info.date))
               }
               dayCellClass={({ date }) => {
-                const key = getDateKey(date);
-                const classes = [];
+  const key = getDateKey(date);
 
-                if (key === selectedDate) {
-                  classes.push('dashboard-selected-day');
-                }
-
-                if (
-                  activeReservations.some((reservation) =>
-                    occursOnDay(reservation, key)
-                  )
-                ) {
-                  classes.push('dashboard-reservation-day');
-                }
-
-                return classes;
-              }}
+  return activeReservations.some((reservation) =>
+    occursOnDay(reservation, key)
+  )
+    ? 'dashboard-reservation-day'
+    : '';
+}}
             />
           </Box>
 
