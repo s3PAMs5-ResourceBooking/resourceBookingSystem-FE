@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from 'react-oidc-context';
 import {
@@ -6,6 +6,56 @@ import {
   DialogTitle, FormControlLabel, MenuItem, Stack, TextField, Typography,
 } from '@mui/material';
 import { apiRequest } from '../api/apiClient';
+import { getAvailableGroups } from '../api/adminUsersApi';
+
+const weekdays = [
+  ['Poniedziałek', 'Monday'],
+  ['Wtorek', 'Tuesday'],
+  ['Środa', 'Wednesday'],
+  ['Czwartek', 'Thursday'],
+  ['Piątek', 'Friday'],
+  ['Sobota', 'Saturday'],
+  ['Niedziela', 'Sunday'],
+];
+
+function timeSeconds(value) {
+  const match = /^(\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?$/.exec(value);
+  if (!match) return NaN;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const seconds = Number(match[3] ?? 0) + Number(match[4] ?? 0);
+  if (hours > 23 || minutes > 59 || seconds >= 60) return NaN;
+  return hours * 3600 + minutes * 60 + seconds;
+}
+
+function readWindows(rows, tr) {
+  const windows = rows.map(({ dayOfWeek, startTime, endTime }) => {
+    const start = timeSeconds(startTime);
+    const end = timeSeconds(endTime);
+    if (!Number.isInteger(dayOfWeek) || dayOfWeek < 1 || dayOfWeek > 7 ||
+        !Number.isFinite(start) || !Number.isFinite(end) || start >= end) {
+      throw new Error(tr(
+        'Godzina rozpoczęcia musi być wcześniejsza niż zakończenia.',
+        'Start time must be earlier than end time.'
+      ));
+    }
+    return { dayOfWeek, startTime, endTime };
+  });
+  const sorted = [...windows].sort((a, b) =>
+    a.dayOfWeek - b.dayOfWeek || timeSeconds(a.startTime) - timeSeconds(b.startTime));
+  for (let i = 1; i < sorted.length; i++) {
+    const previous = sorted[i - 1];
+    const current = sorted[i];
+    if (previous.dayOfWeek === current.dayOfWeek &&
+        timeSeconds(current.startTime) < timeSeconds(previous.endTime)) {
+      throw new Error(tr(
+        'Przedziały dostępności w tym samym dniu nie mogą się nakładać.',
+        'Availability windows on the same day must not overlap.'
+      ));
+    }
+  }
+  return sorted;
+}
 
 function readAttributes(definitions, fields) {
   const values = [];
@@ -35,7 +85,7 @@ function readAttributes(definitions, fields) {
   return Object.fromEntries(values);
 }
 
-function buildRequest(resource, type, fields) {
+function buildRequest(resource, type, fields, windows, allowedGroups) {
   const name = String(fields.get('name') ?? '').trim();
   if (!name) throw new Error('name');
   const minutes = (key, minimum) => {
@@ -57,8 +107,8 @@ function buildRequest(resource, type, fields) {
     checkInRequired: fields.has('checkInRequired'),
     minAdvanceMin: minutes('minAdvanceMin', 0),
     maxDurationMin: minutes('maxDurationMin', 1),
-    availabilityWindows: resource?.availabilityWindows ?? [],
-    allowedGroups: resource?.allowedGroups ?? [],
+    availabilityWindows: windows,
+    allowedGroups,
     ...(resource ? { version: resource.version } : {}),
   };
 }
@@ -74,6 +124,57 @@ export default function ResourceEditor({ resource, resourceTypes = [], onChange 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [blocked, setBlocked] = useState(false);
+  const [windows, setWindows] = useState([]);
+  const nextWindowKey = useRef(0);
+  const [allowedGroups, setAllowedGroups] = useState([]);
+  const [groupResult, setGroupResult] = useState({ status: 'loading', groups: [] });
+  const [groupAttempt, setGroupAttempt] = useState(0);
+  const accessToken = user?.access_token;
+
+  useEffect(() => {
+    if (!open || !accessToken) return;
+    const controller = new AbortController();
+    getAvailableGroups(accessToken, controller.signal)
+      .then((groups) => {
+        if (!controller.signal.aborted) {
+          setGroupResult({ status: 'ready', groups });
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setGroupResult({ status: 'error', groups: [] });
+        }
+      });
+    return () => controller.abort();
+  }, [open, accessToken, groupAttempt]);
+
+  const groupPaths = [...new Set([
+    ...groupResult.groups.map((group) => group.path),
+    ...allowedGroups,
+  ])].filter(Boolean).sort();
+
+  const addWindow = () => {
+    const key = nextWindowKey.current++;
+    setWindows((previous) => [...previous, {
+      key, dayOfWeek: 1, startTime: '08:00', endTime: '16:00',
+    }]);
+  };
+
+  const updateWindow = (key, field, value) => {
+    setWindows((previous) => previous.map((row) =>
+      row.key === key ? { ...row, [field]: value } : row));
+  };
+
+  const toggleGroup = (path, checked) => {
+    setAllowedGroups((previous) => checked
+      ? [...new Set([...previous, path])]
+      : previous.filter((item) => item !== path));
+  };
+
+  const retryGroups = () => {
+    setGroupResult({ status: 'loading', groups: [] });
+    setGroupAttempt((previous) => previous + 1);
+  };
   const type = resourceTypes.find((item) => item.id === typeId);
   const label = resource ? tr('Edytuj', 'Edit') : tr('Dodaj zasób', 'Add resource');
   const start = () => {
@@ -81,6 +182,16 @@ export default function ResourceEditor({ resource, resourceTypes = [], onChange 
     setTypeId(resource?.type?.id ?? '');
     setError('');
     setBlocked(false);
+    const existing = resource?.availabilityWindows ?? [];
+    nextWindowKey.current = existing.length;
+    setWindows(existing.map((row, key) => ({
+      key,
+      dayOfWeek: row.dayOfWeek,
+      startTime: row.startTime,
+      endTime: row.endTime,
+    })));
+    setAllowedGroups([...(resource?.allowedGroups ?? [])]);
+    setGroupResult({ status: 'loading', groups: [] });
     setOpen(true);
   };
 
@@ -89,7 +200,10 @@ export default function ResourceEditor({ resource, resourceTypes = [], onChange 
     if (busy || blocked || !type) return;
     let payload;
     try {
-      payload = buildRequest(original, type, new FormData(event.currentTarget));
+      payload = buildRequest(
+        original, type, new FormData(event.currentTarget),
+        readWindows(windows, tr), allowedGroups
+      );
     } catch (problem) {
       setError(tr('Sprawdź pole: ', 'Check field: ') + problem.message);
       return;
@@ -217,6 +331,82 @@ export default function ResourceEditor({ resource, resourceTypes = [], onChange 
               label={tr('Maksymalny czas (min)', 'Maximum duration (min)')}
               defaultValue={original?.maxDurationMin ?? ''}
               slotProps={{ htmlInput: { min: 1, step: 1 } }} />
+            <Typography variant="subtitle1" fontWeight={700}>
+              {tr('Godziny dostępności', 'Availability hours')}
+            </Typography>
+            {windows.length === 0 && (
+              <Typography variant="body2" color="text.secondary">
+                {tr('Brak zdefiniowanych okien dostępności.', 'No availability windows defined.')}
+              </Typography>
+            )}
+            {windows.map((row) => (
+              <Box key={row.key} sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr 1fr', sm: '1.4fr 1fr 1fr auto' },
+                gap: 1, alignItems: 'center',
+              }}>
+                <TextField select size="small"
+                  label={tr('Dzień tygodnia', 'Day of week')}
+                  value={row.dayOfWeek} disabled={busy}
+                  sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}
+                  onChange={(event) => updateWindow(row.key, 'dayOfWeek', Number(event.target.value))}>
+                  {weekdays.map(([pl, english], index) => (
+                    <MenuItem key={index + 1} value={index + 1}>{tr(pl, english)}</MenuItem>
+                  ))}
+                </TextField>
+                <TextField type="time" size="small" required disabled={busy}
+                  label={tr('Od', 'From')} value={row.startTime}
+                  onChange={(event) => updateWindow(row.key, 'startTime', event.target.value)}
+                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: 'any' } }} />
+                <TextField type="time" size="small" required disabled={busy}
+                  label={tr('Do', 'To')} value={row.endTime}
+                  onChange={(event) => updateWindow(row.key, 'endTime', event.target.value)}
+                  slotProps={{ inputLabel: { shrink: true }, htmlInput: { step: 'any' } }} />
+                <Button type="button" color="error" size="small" disabled={busy}
+                  sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' }, justifySelf: 'end' }}
+                  onClick={() => setWindows((previous) => previous.filter((item) => item.key !== row.key))}>
+                  {tr('Usuń', 'Remove')}
+                </Button>
+              </Box>
+            ))}
+            <Box>
+              <Button type="button" variant="outlined" disabled={busy} onClick={addWindow}>
+                {tr('Dodaj przedział', 'Add time window')}
+              </Button>
+            </Box>
+
+            <Typography variant="subtitle1" fontWeight={700}>
+              {tr('Uprawnione grupy', 'Allowed groups')}
+            </Typography>
+            {groupResult.status === 'loading' && (
+              <Typography variant="body2" color="text.secondary">
+                {tr('Pobieranie grup…', 'Loading groups…')}
+              </Typography>
+            )}
+            {groupResult.status === 'error' && (
+              <Alert severity="warning" action={
+                <Button color="inherit" size="small" type="button" disabled={busy}
+                  onClick={retryGroups}>{tr('Ponów', 'Retry')}</Button>
+              }>
+                {tr(
+                  'Nie udało się pobrać grup. Dotychczasowe przypisania zostaną zachowane.',
+                  'Could not load groups. Existing assignments will be preserved.'
+                )}
+              </Alert>
+            )}
+            {groupResult.status === 'ready' && groupPaths.length === 0 && (
+              <Typography variant="body2" color="text.secondary">
+                {tr('Brak dostępnych grup.', 'No groups available.')}
+              </Typography>
+            )}
+            <Stack spacing={0}>
+              {groupPaths.map((path) => (
+                <FormControlLabel key={path} label={path}
+                  control={<Checkbox checked={allowedGroups.includes(path)}
+                    disabled={busy || groupResult.status !== 'ready'}
+                    onChange={(event) => toggleGroup(path, event.target.checked)} />} />
+              ))}
+            </Stack>
             {error && <Alert severity="error">{error}</Alert>}
           </Stack>
         </DialogContent>

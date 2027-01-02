@@ -30,6 +30,8 @@ import {
 import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import ResourcePhotosDialog from './ResourcePhotosDialog';
 import ResourceEditor from './ResourceEditor';
+import ResourceStatusAction from './ResourceStatusAction';
+import ResourceWaitlistDialog from './ResourceWaitlistDialog';
 
 import { createDataProvider } from './dataProvider';
 import { useResourceTypes } from '../hooks/useResourceTypes';
@@ -266,11 +268,19 @@ function AdminResourcesList() {
   
 </TableCell>
 <TableCell>
-  <ResourceEditor
-    resource={resource}
-    resourceTypes={resourceTypes}
-    onChange={refetch}
-  />
+  <Stack direction="row" spacing={1}>
+    <ResourceEditor
+      resource={resource}
+      resourceTypes={resourceTypes}
+      onChange={refetch}
+    />
+
+    <ResourceStatusAction
+      resource={resource}
+      onChange={refetch}
+    />
+    <ResourceWaitlistDialog resource={resource} />
+  </Stack>
 </TableCell>
                       </TableRow>
                     ))}
