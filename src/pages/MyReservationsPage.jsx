@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { useAuth } from 'react-oidc-context';
-import { useTranslation } from 'react-i18next';
+import { useState } from "react";
+import { useAuth } from "react-oidc-context";
+import { useTranslation } from "react-i18next";
 
 import {
   Box,
@@ -17,25 +17,26 @@ import {
   DialogContent,
   DialogContentText,
   DialogActions,
-} from '@mui/material';
+} from "@mui/material";
 
-import { useMyReservations } from '../hooks/useMyReservations';
-import { cancelReservation } from '../api/reservationsApi';
+import { useMyReservations } from "../hooks/useMyReservations";
+import { cancelReservation } from "../api/reservationsApi";
+import ReservationActions from "../components/ReservationActions";
+import ReservationSeriesCancel from "../components/ReservationSeriesCancel";
 
 const statusColors = {
-  PENDING: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'error',
-  CANCELLED: 'default',
-  NO_SHOW: 'error',
+  PENDING: "warning",
+  APPROVED: "success",
+  REJECTED: "error",
+  CANCELLED: "default",
+  NO_SHOW: "error",
 };
 
 export default function MyReservationsPage() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
 
-  const { reservations, error, isLoading, reload } =
-    useMyReservations();
+  const { reservations, error, isLoading, reload } = useMyReservations();
 
   const [selected, setSelected] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -43,8 +44,8 @@ export default function MyReservationsPage() {
 
   const formatDate = (value) =>
     new Intl.DateTimeFormat(i18n.resolvedLanguage, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
+      dateStyle: "medium",
+      timeStyle: "short",
     }).format(new Date(value));
 
   const handleCancel = async () => {
@@ -57,13 +58,13 @@ export default function MyReservationsPage() {
       await cancelReservation(user?.access_token, selected.id);
 
       setFeedback({
-        severity: 'success',
-        key: 'myReservations.cancelSuccess',
+        severity: "success",
+        key: "myReservations.cancelSuccess",
       });
     } catch (error) {
       setFeedback({
-        severity: 'error',
-        key: 'myReservations.cancelError',
+        severity: "error",
+        key: "myReservations.cancelError",
         status: error.status,
       });
     } finally {
@@ -76,18 +77,18 @@ export default function MyReservationsPage() {
   return (
     <Stack spacing={3}>
       <Typography variant="h4" component="h1" fontWeight={700}>
-        {t('navigation.reservations')}
+        {t("navigation.reservations")}
       </Typography>
 
       {feedback && (
         <Alert severity={feedback.severity}>
-          {t(feedback.key)}
-          {feedback.status ? ` (${feedback.status})` : ''}
+          {feedback.message ?? t(feedback.key)}
+          {feedback.status ? ` (${feedback.status})` : ""}
         </Alert>
       )}
 
       {isLoading ? (
-        <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
+        <Box sx={{ display: "grid", placeItems: "center", py: 6 }}>
           <CircularProgress />
         </Box>
       ) : error ? (
@@ -95,37 +96,31 @@ export default function MyReservationsPage() {
           severity="error"
           action={
             <Button color="inherit" onClick={reload}>
-              {t('auth.retry')}
+              {t("auth.retry")}
             </Button>
           }
         >
-          {t('myReservations.loadError')}
-          {error.status ? ` (${error.status})` : ''}
+          {t("myReservations.loadError")}
+          {error.status ? ` (${error.status})` : ""}
         </Alert>
       ) : reservations.length === 0 ? (
-        <Alert severity="info">
-          {t('myReservations.empty')}
-        </Alert>
+        <Alert severity="info">{t("myReservations.empty")}</Alert>
       ) : (
         reservations.map((reservation) => (
           <Card key={reservation.id} variant="outlined">
             <CardContent>
               <Stack
-                direction={{ xs: 'column', sm: 'row' }}
+                direction={{ xs: "column", sm: "row" }}
                 spacing={2}
                 sx={{
-                  justifyContent: 'space-between',
-                  alignItems: { xs: 'stretch', sm: 'center' },
+                  justifyContent: "space-between",
+                  alignItems: { xs: "stretch", sm: "center" },
                 }}
               >
                 <Stack spacing={1}>
-                  <Typography variant="h6">
-                    {reservation.title}
-                  </Typography>
+                  <Typography variant="h6">{reservation.title}</Typography>
 
-                  <Typography>
-                    {reservation.resource?.name}
-                  </Typography>
+                  <Typography>{reservation.resource?.name}</Typography>
 
                   <Typography color="text.secondary">
                     {reservation.resource?.location}
@@ -133,33 +128,43 @@ export default function MyReservationsPage() {
 
                   <Typography variant="body2">
                     {formatDate(reservation.startAt)}
-                    {' – '}
+                    {" – "}
                     {formatDate(reservation.endAt)}
                   </Typography>
 
-                  {reservation.status === 'REJECTED' && reservation.rejectReason && (
-  <Alert severity="error" sx={{ mt: 1 }}>
-    <strong>{t('myReservations.rejectReason')}:</strong>{' '}
-    {reservation.rejectReason}
-  </Alert>
-)}
+                  {reservation.status === "REJECTED" &&
+                    reservation.rejectReason && (
+                      <Alert severity="error" sx={{ mt: 1 }}>
+                        <strong>{t("myReservations.rejectReason")}:</strong>{" "}
+                        {reservation.rejectReason}
+                      </Alert>
+                    )}
                 </Stack>
 
                 <Stack spacing={2}>
                   <Chip
-                    color={statusColors[reservation.status] ?? 'default'}
+                    color={statusColors[reservation.status] ?? "default"}
                     label={t(`myReservations.status.${reservation.status}`, {
                       defaultValue: reservation.status,
                     })}
                   />
-
-                  {['PENDING', 'APPROVED'].includes(reservation.status) && (
+                  <ReservationActions
+                    reservation={reservation}
+                    onChange={reload}
+                    onFeedback={setFeedback}
+                  />
+                  <ReservationSeriesCancel
+                    reservation={reservation}
+                    onChange={reload}
+                    onFeedback={setFeedback}
+                  />
+                  {["PENDING", "APPROVED"].includes(reservation.status) && (
                     <Button
                       variant="outlined"
                       color="error"
                       onClick={() => setSelected(reservation)}
                     >
-                      {t('myReservations.cancel')}
+                      {t("myReservations.cancel")}
                     </Button>
                   )}
                 </Stack>
@@ -175,13 +180,11 @@ export default function MyReservationsPage() {
           if (!isCancelling) setSelected(null);
         }}
       >
-        <DialogTitle>
-          {t('myReservations.confirmTitle')}
-        </DialogTitle>
+        <DialogTitle>{t("myReservations.confirmTitle")}</DialogTitle>
 
         <DialogContent>
           <DialogContentText>
-            {t('myReservations.confirmDescription')}
+            {t("myReservations.confirmDescription")}
           </DialogContentText>
 
           <Typography sx={{ mt: 2 }} fontWeight={600}>
@@ -190,11 +193,8 @@ export default function MyReservationsPage() {
         </DialogContent>
 
         <DialogActions>
-          <Button
-            disabled={isCancelling}
-            onClick={() => setSelected(null)}
-          >
-            {t('myReservations.keep')}
+          <Button disabled={isCancelling} onClick={() => setSelected(null)}>
+            {t("myReservations.keep")}
           </Button>
 
           <Button
@@ -203,7 +203,7 @@ export default function MyReservationsPage() {
             disabled={isCancelling}
             onClick={handleCancel}
           >
-            {t('myReservations.cancel')}
+            {t("myReservations.cancel")}
           </Button>
         </DialogActions>
       </Dialog>
