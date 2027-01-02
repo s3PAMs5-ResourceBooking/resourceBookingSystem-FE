@@ -12,6 +12,17 @@ function getDayKey(date) {
 }
 
 function dayRange(day) {
+  if (!day) {
+  const start = new Date();
+  const end = new Date(start);
+
+  end.setDate(end.getDate() + 30);
+
+  return {
+    from: start.toISOString(),
+    to: end.toISOString(),
+  };
+}
   const start = new Date(`${day}T00:00:00`);
   if (!Number.isFinite(start.getTime())) return null;
   const end = new Date(start);
@@ -26,7 +37,7 @@ export default function ResourceOccupancy({ resourceId, revision = 0 }) {
   const en = i18n.resolvedLanguage?.startsWith('en');
   const tr = (pl, english) => en ? english : pl;
 
-  const [day, setDay] = useState(() => getDayKey(new Date()));
+ const [day, setDay] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState(null);
   const requestKey = JSON.stringify([resourceId, day, attempt, revision]);
@@ -51,7 +62,9 @@ export default function ResourceOccupancy({ resourceId, revision = 0 }) {
 
   const current = result?.key === requestKey ? result : null;
   const slots = [...(current?.slots ?? [])]
+  
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+    const visibleSlots = day ? slots : slots.slice(0, 5);
   const locale = en ? 'en-GB' : 'pl-PL';
   const dateFormatter = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const timeFormatter = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
@@ -79,6 +92,18 @@ export default function ResourceOccupancy({ resourceId, revision = 0 }) {
               {tr('Odśwież', 'Refresh')}
             </Button>
           </Stack>
+          {day ? (
+  <Button size="small" onClick={() => setDay('')}>
+    {tr('Pokaż najbliższe terminy', 'Show upcoming slots')}
+  </Button>
+) : (
+  <Typography variant="caption" color="text.secondary">
+    {tr(
+      'Do 5 najbliższych zajętych terminów w ciągu 30 dni',
+      'Up to 5 upcoming occupied slots within 30 days'
+    )}
+  </Typography>
+)}
           {!current ? (
             <Box sx={{ display: 'grid', placeItems: 'center', p: 2 }}>
               <CircularProgress size={24} />
@@ -88,12 +113,16 @@ export default function ResourceOccupancy({ resourceId, revision = 0 }) {
               onClick={retry}>{tr('Ponów', 'Retry')}</Button>}>
               {tr('Nie udało się pobrać zajętych terminów.', 'Could not load occupied time slots.')}
             </Alert>
-          ) : slots.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
-              {tr('Brak zajętych terminów w tym dniu.', 'No occupied time slots on this day.')}
-            </Typography>
-          ) : (
-            slots.map((slot, index) => (
+         ) : slots.length === 0 ? (
+  <Typography variant="body2" color="text.secondary">
+    {day
+      ? tr('Brak zajętych terminów w tym dniu.',
+           'No occupied time slots on this day.')
+      : tr('Brak zajętych terminów w ciągu najbliższych 30 dni.',
+           'No occupied slots within the next 30 days.')}
+  </Typography>
+) : (
+           visibleSlots.map((slot, index) => (
               <Paper key={`${slot.startAt}-${slot.endAt}-${index}`} variant="outlined"
                 sx={{ p: 1.5, borderLeft: '4px solid',
                   borderLeftColor: slot.status === 'PENDING' ? 'warning.main' : 'primary.main' }}>

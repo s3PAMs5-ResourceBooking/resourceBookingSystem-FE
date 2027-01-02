@@ -15,6 +15,8 @@ import {
 
 import { createReservation } from '../api/reservationsApi';
 import { joinWaitlist } from '../api/waitlistApi';
+import ReservationSeriesDialog from './ReservationSeriesDialog';
+
 
 const domainErrors = {
   OUTSIDE_AVAILABILITY_WINDOW: [
@@ -270,6 +272,12 @@ export default function ReservationForm({
             {t('reservationForm.submit')}
           </Button>
         </Stack>
+        <ReservationSeriesDialog
+  resourceId={resourceId}
+  initialValues={form}
+  onOccupancyChange={onOccupancyChange}
+  disabled={isSubmitting}
+/>
       </CardContent>
     </Card>
   );

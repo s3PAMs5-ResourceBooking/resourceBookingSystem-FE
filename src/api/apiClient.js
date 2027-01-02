@@ -47,7 +47,7 @@ export async function apiRequest(path, accessToken, options = {}) {
   if (response.status === 204) {
     return null;
   }
-if (headers.get('Accept') === 'image/*') {
+if (['image/*', 'text/calendar'].includes(headers.get('Accept'))) {
   return response.blob();
 }
   return response.json();

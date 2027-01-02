@@ -23,6 +23,7 @@ import AddOutlined from '@mui/icons-material/AddOutlined';
 
 import EventCalendar from '@fullcalendar/mui/monarch/EventCalendar';
 import plLocale from '@fullcalendar/react/locales/pl';
+import CalendarIntegration from '../components/CalendarIntegration';
 
 import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/mui/monarch/theme.css';
@@ -193,6 +194,7 @@ export default function CalendarPage() {
           </Stack>
         </CardContent>
       </Card>
+      <CalendarIntegration />
 
       <Dialog
         open={Boolean(selected)}
