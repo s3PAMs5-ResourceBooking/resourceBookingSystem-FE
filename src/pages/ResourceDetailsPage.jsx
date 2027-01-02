@@ -17,6 +17,8 @@ import ZoomInOutlined from '@mui/icons-material/ZoomInOutlined';
 import { getResource } from '../api/resourcesApi';
 import ReservationForm from '../components/ReservationForm';
 import ResourcePhoto from '../components/ResourcePhoto';
+import ResourceFacts from '../components/ResourceFacts';
+import ResourceOccupancy from '../components/ResourceOccupancy';
 
 const focusStyle = {
   '&.Mui-focusVisible': {
@@ -175,6 +177,7 @@ export default function ResourceDetailsPage() {
   const { t } = useTranslation();
   const accessToken = user?.access_token;
   const [result, setResult] = useState(null);
+  const [occupancyRevision, setOccupancyRevision] = useState(0);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -245,6 +248,7 @@ export default function ResourceDetailsPage() {
                 {resource.checkInRequired && (
                   <Chip variant="outlined" label={t('resources.checkInRequired')} />
                 )}
+                <ResourceFacts resource={resource} />
               </Stack>
             </CardContent>
           </Card>
@@ -252,12 +256,20 @@ export default function ResourceDetailsPage() {
           {resource.active === false ? (
             <Alert severity="warning">{t('resources.inactive')}</Alert>
           ) : (
-            <ReservationForm
-              key={resource.id}
-              resourceId={resource.id}
-              minAdvanceMin={resource.minAdvanceMin}
-              maxDurationMin={resource.maxDurationMin}
-            />
+            <Stack spacing={2} sx={{ minWidth: 0 }}>
+              <ResourceOccupancy
+                key={resource.id}
+                resourceId={resource.id}
+                revision={occupancyRevision}
+              />
+              <ReservationForm
+                key={resource.id}
+                resourceId={resource.id}
+                minAdvanceMin={resource.minAdvanceMin}
+                maxDurationMin={resource.maxDurationMin}
+                onOccupancyChange={() => setOccupancyRevision((value) => value + 1)}
+              />
+            </Stack>
           )}
         </Box>
       ) : null}

@@ -16,6 +16,25 @@ import {
 import { createReservation } from '../api/reservationsApi';
 import { joinWaitlist } from '../api/waitlistApi';
 
+const domainErrors = {
+  OUTSIDE_AVAILABILITY_WINDOW: [
+    'Wybrany termin wykracza poza godziny dostępności zasobu.',
+    'The selected time is outside the resource availability hours.',
+  ],
+  MAX_DURATION_EXCEEDED: [
+    'Rezerwacja przekracza maksymalny dozwolony czas.',
+    'The reservation exceeds the maximum allowed duration.',
+  ],
+  GROUP_ACCESS_DENIED: [
+    'Nie należysz do grupy uprawnionej do rezerwacji tego zasobu.',
+    'You do not belong to a group allowed to book this resource.',
+  ],
+  USER_BLOCKED: [
+    'Twoje konto jest zablokowane. Skontaktuj się z administratorem.',
+    'Your account is blocked. Contact an administrator.',
+  ],
+};
+
 const initialForm = {
   title: '',
   startAt: '',
@@ -43,6 +62,7 @@ export default function ReservationForm({
   resourceId,
   minAdvanceMin,
   maxDurationMin,
+  onOccupancyChange,
 }) {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
@@ -107,11 +127,13 @@ export default function ReservationForm({
           : 'reservationForm.created',
       });
       setForm(initialForm);
+      onOccupancyChange?.();
     } catch (error) {
       let key = 'reservationForm.createError';
 
       if (['RESERVATION_CONFLICT', 'SLOT_HELD_FOR_WAITLIST'].includes(error.code)) {
         setJoinOffer(slot);
+        onOccupancyChange?.();
         setFeedback({ severity: 'warning', key: 'waitlist.conflict' });
         return;
       }
@@ -122,7 +144,15 @@ export default function ReservationForm({
         key = 'reservationForm.createUnconfirmed';
       }
 
-      setFeedback({ severity: 'error', key, status: error.status });
+      const known = Object.hasOwn(domainErrors, error.code) ? domainErrors[error.code] : null;
+      const message = known
+        ? known[i18n.resolvedLanguage?.startsWith('en') ? 1 : 0]
+        : key === 'reservationForm.createError' &&
+          typeof error.detail === 'string' && error.detail.trim()
+          ? error.detail
+          : null;
+
+      setFeedback({ severity: 'error', key, message, status: error.status });
     } finally {
       setIsSubmitting(false);
     }
@@ -214,7 +244,7 @@ export default function ReservationForm({
 
           {feedback && (
             <Alert severity={feedback.severity}>
-              {t(feedback.key)}
+              {feedback.message || t(feedback.key)}
               {feedback.status ? ` (${feedback.status})` : ''}
               {feedback.link && (
                 <Button component={Link} to="/waitlist" size="small" sx={{ display: 'block', mt: 1 }}>
