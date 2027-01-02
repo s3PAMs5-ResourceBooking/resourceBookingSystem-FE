@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -5,7 +6,6 @@ import {
   Box,
   Stack,
   Typography,
-  TextField,
   Button,
   Card,
   CardContent,
@@ -13,23 +13,34 @@ import {
   Alert,
   CircularProgress,
   Pagination,
-  MenuItem,
 } from '@mui/material';
 
-import SearchOutlined from '@mui/icons-material/SearchOutlined';
 import ResourcePhoto from '../components/ResourcePhoto';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
 
 import { useResources } from '../hooks/useResources';
 import { useResourceTypes } from '../hooks/useResourceTypes';
+import ResourceSearchForm from '../components/ResourceSearchForm';
+import { validSearchRange } from '../api/resourcesApi';
 
 export default function ResourcesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const en = i18n.resolvedLanguage?.startsWith('en');
   const [searchParams, setSearchParams] = useSearchParams();
+  const [resetRevision, setResetRevision] = useState(0);
 
   const q = searchParams.get('q') ?? '';
   const location = searchParams.get('location') ?? '';
   const typeId = searchParams.get('typeId') ?? '';
+  const from = searchParams.get('from') ?? '';
+  const to = searchParams.get('to') ?? '';
+  const attributes = Object.fromEntries([...searchParams.entries()]
+    .filter(([name]) => name.startsWith('attr.')));
+  const rangeValid = validSearchRange(from, to);
+
+  const filtersKey = new URLSearchParams(searchParams);
+  filtersKey.delete('page');
+  filtersKey.sort();
 
   const {
     resourceTypes,
@@ -51,36 +62,11 @@ export default function ResourcesPage() {
     error,
     isLoading,
     reload,
-  } = useResources({ q, location, typeId, page, size: 12 });
+  } = useResources({ q, location, typeId, from, to, attributes, page, size: 12, enabled: rangeValid });
 
-  const handleSearch = (event) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-    const params = new URLSearchParams();
-
-    const query = String(formData.get('q') ?? '').trim();
-    const place = String(formData.get('location') ?? '').trim();
-
-    if (query) params.set('q', query);
-    if (place) params.set('location', place);
-    if (typeId) params.set('typeId', typeId);
-
-    setSearchParams(params);
-  };
-
-  const handleTypeChange = (event) => {
-    const params = new URLSearchParams(searchParams);
-    const selectedTypeId = event.target.value;
-
-    if (selectedTypeId) {
-      params.set('typeId', selectedTypeId);
-    } else {
-      params.delete('typeId');
-    }
-
-    params.delete('page');
-    setSearchParams(params);
+  const clearFilters = () => {
+    setResetRevision((value) => value + 1);
+    setSearchParams(new URLSearchParams());
   };
 
   const handlePageChange = (_, value) => {
@@ -96,77 +82,23 @@ export default function ResourcesPage() {
         {t('navigation.resources')}
       </Typography>
 
-      <Box
-        key={JSON.stringify([q, location])}
-        component="form"
-        onSubmit={handleSearch}
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(2, minmax(0, 1fr))',
-            lg: 'repeat(3, minmax(0, 1fr)) auto',
-          },
-          gap: 2,
-        }}
-      >
-        <TextField
-          name="q"
-          label={t('resources.search')}
-          defaultValue={q}
-          size="small"
-        />
+      <ResourceSearchForm
+        key={`${filtersKey.toString()}:${resetRevision}`}
+        searchParams={searchParams}
+        resourceTypes={resourceTypes}
+        typesLoading={typesLoading}
+        typesError={typesError}
+        onSearch={setSearchParams}
+        onClear={clearFilters}
+      />
 
-        <TextField
-          name="location"
-          label={t('resources.location')}
-          defaultValue={location}
-          size="small"
-        />
-
-        <TextField
-          select
-          label={t('resources.category')}
-          value={typeId}
-          onChange={handleTypeChange}
-          size="small"
-          fullWidth
-          disabled={typesLoading}
-          error={Boolean(typesError)}
-          helperText={
-            typesError
-              ? t('dashboard.resourceTypesLoadError')
-              : undefined
-          }
-        >
-          <MenuItem value="">
-            {t('resources.allCategories')}
-          </MenuItem>
-
-          {typeId &&
-            !resourceTypes.some((type) => type.id === typeId) && (
-              <MenuItem value={typeId}>
-                {t('resources.selectedCategory')}
-              </MenuItem>
-            )}
-
-          {resourceTypes.map((type) => (
-            <MenuItem key={type.id} value={type.id}>
-              {type.name}
-            </MenuItem>
-          ))}
-        </TextField>
-
-        <Button
-          type="submit"
-          variant="contained"
-          startIcon={<SearchOutlined />}
-        >
-          {t('header.search')}
-        </Button>
-      </Box>
-
-      {isLoading ? (
+      {!rangeValid ? (
+        <Alert severity="warning">
+          {en
+            ? 'Invalid date range in the URL. Correct or clear the dates.'
+            : 'Nieprawidłowy zakres dat w adresie URL. Popraw lub wyczyść daty.'}
+        </Alert>
+      ) : isLoading ? (
         <Box sx={{ display: 'grid', placeItems: 'center', py: 6 }}>
           <CircularProgress />
         </Box>
@@ -179,7 +111,8 @@ export default function ResourcesPage() {
             </Button>
           }
         >
-          {t('resources.loadError')}
+          {error.status && error.status < 500 && typeof error.detail === 'string' && error.detail
+            ? error.detail : t('resources.loadError')}
           {error.status ? ` (${error.status})` : ''}
         </Alert>
       ) : (
